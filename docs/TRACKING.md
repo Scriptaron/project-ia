@@ -24,13 +24,14 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 
 - **F0 — estudo e design:** análise do repositório original, discussão de identidade e stack, desenho v3 aprovado.
 - **F1 — Task 1 (fundação, domínio):** scaffold Tauri na raiz, `Settings`, `StoreError`, trait `SettingsStore`, `impl Default`, teste `defaults_keep_companion_visible` passando, `.gitignore` com `/src-tauri/target/`, este documento e o ADR.
+- **F1 — Task 2 (persistência):** `rusqlite` com `bundled`, `SqliteSettings` implementando `SettingsStore`, tabela `settings`, testes de round-trip, first-run e JSON corrompido.
 
-`cargo test`: 1 passed, 0 failed.
+`cargo test`: 4 passed, 0 failed.
 
 ## Funcionalidades implementadas
 
 - Domínio de configurações com valores padrão (`always_on_top: true`, `start_minimized: false`).
-- Porta `SettingsStore` para futura persistência SQLite.
+- Persistência SQLite de `Settings` com `rusqlite`, incluindo primeiro acesso com valores padrão e erro de JSON corrompido mapeado para `StoreError::Decode`.
 - Documentação de processo e decisão de stack.
 
 ## Problemas encontrados e soluções
@@ -38,6 +39,7 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 - **E0583 — `file not found for module domain`:** criamos `src/domain/settings.rs` sem `src/domain/mod.rs` e sem declarar o módulo em `lib.rs`. Corrigido com `pub mod domain;` em `lib.rs` e `pub mod settings;` em `domain/mod.rs`.
 - **`cargo test` reportou `0 tests` com saída `ok`:** resultado enganoso causado pelo módulo não compilado. Lição: conferir sempre a contagem de testes, não só o `ok`.
 - **Erro E0599 esperado:** o teste chamou `Settings::default()` antes do `impl Default`. Isso foi o FAIL deliberado do TDD; resolvido com a implementação.
+- **`warning: function temp_db is never used`:** helper de teste compilado no build normal. Corrigido movendo-o para dentro de `mod tests`, com os imports de tempo também no módulo e sem `#[test]` nele.
 
 ## Débitos técnicos
 
@@ -55,8 +57,7 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 
 ## Próximas tarefas
 
-1. **Task 2 — SettingsStore em SQLite:** testes `save_then_load_round_trips`, `first_run_uses_defaults` e `corrupt_row_returns_decode_error`.
-2. Task 3 — comandos IPC (`ping`, `settings_get`, `settings_set`).
-3. Task 4 — redação de segredos em log.
-4. Task 5 — janela, bandeja e frontend de teste.
-5. F2 — conversa com provider local.
+1. **Task 3 — comandos IPC:** `ping`, `settings_get`, `settings_set`, com funções `*_impl` puras testadas antes das cascas `#[tauri::command]`.
+2. Task 4 — redação de segredos em log.
+3. Task 5 — janela, bandeja e frontend de teste.
+4. F2 — conversa com provider local.

@@ -1,5 +1,5 @@
-// Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
 pub mod domain;
+pub mod infra;
 
 #[tauri::command]
 fn greet(name: &str) -> String {

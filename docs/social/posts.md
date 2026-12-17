@@ -19,3 +19,19 @@ Repositório: github.com/Scriptaron/project-ia
 Próximo passo: persistir as configurações em SQLite, com os testes escritos antes do código.
 
 Quem também está aprendendo Rust/Tauri: como você estrutura o domínio antes de escolher o framework?
+
+## 2026-12-17 — Task 2: persistência em SQLite
+
+Task 2 concluída: as configurações do I.A agora sobrevivem ao fechar do app.
+
+A decisão de arquitetura se repetiu de propósito: a trait `SettingsStore` continua no domínio, e quem a implementa é a infraestrutura (`SqliteSettings`). O domínio ainda não sabe que existe SQLite. Salvo o `Settings` como JSON numa tabela com uma linha só, usando `ON CONFLICT` para atualizar em vez de duplicar.
+
+O detalhe que mais me ensinou foi o "primeiro acesso". Não existe linha ainda na primeira execução — e isso não pode ser erro. Usei o `optional()` do `rusqlite` para transformar "nenhuma linha" em `None` e devolver os valores padrão. Corpo de teste novo confirmando isso antes de eu escrever a implementação.
+
+Teve um erro novo também: o compilador avisou que `temp_db` nunca era usada. O motivo é que o helper estava fora do módulo `#[cfg(test)]`, então entrava no build normal do app. Mover para dentro do módulo de testes resolve — e é um bom lembrete de que código de teste que vaza para o build de produção é ruído.
+
+Agora são 4 testes passando: 1 do domínio, 3 da persistência.
+
+Próximo passo: expor comandos IPC (`ping`, `settings_get`, `settings_set`) com funções puras testáveis por trás.
+
+Quando vocês implementam um store local: primeiro acesso deve devolver valor padrão em silêncio ou avisar o usuário?
