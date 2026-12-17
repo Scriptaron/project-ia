@@ -26,14 +26,16 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 - **F1 — Task 1 (fundação, domínio):** scaffold Tauri na raiz, `Settings`, `StoreError`, trait `SettingsStore`, `impl Default`, teste `defaults_keep_companion_visible` passando, `.gitignore` com `/src-tauri/target/`, este documento e o ADR.
 - **F1 — Task 2 (persistência):** `rusqlite` com `bundled`, `SqliteSettings` implementando `SettingsStore`, tabela `settings`, testes de round-trip, first-run e JSON corrompido.
 - **F1 — Task 3 (IPC):** `AppState` com `Arc<dyn SettingsStore>`, funções puras `settings_get_impl` / `settings_set_impl`, comandos `ping`, `settings_get` e `settings_set`, estado registrado via `.manage()` em `app_data_dir`.
+- **F1 — Task 4 (logs):** `redact` com regex para `sk-...` e `Bearer ...`, `log` escrevendo em `app_data_dir/logs/ia.log` e aplicando a redação antes de gravar; chamada de startup registrada no `.setup()`.
 
-`cargo test`: 8 passed, 0 failed.
+`cargo test`: 10 passed, 0 failed.
 
 ## Funcionalidades implementadas
 
 - Domínio de configurações com valores padrão (`always_on_top: true`, `start_minimized: false`).
 - Persistência SQLite de `Settings` com `rusqlite`, incluindo primeiro acesso com valores padrão e erro de JSON corrompido mapeado para `StoreError::Decode`.
 - Comandos IPC tipados com lógica pura testável por trás; erros do domínio traduzidos para mensagens legíveis na fronteira.
+- Logs com redação de chaves `sk-` e tokens `Bearer` antes da gravação em disco.
 - Documentação de processo e decisão de stack.
 
 ## Problemas encontrados e soluções
@@ -60,6 +62,5 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 
 ## Próximas tarefas
 
-1. **Task 4 — redação de segredos em log:** `redact` com testes para chaves `sk-` e `Bearer`, `log` aplicando a redação antes de escrever.
-2. Task 5 — janela, bandeja e frontend de teste.
-3. F2 — conversa com provider local.
+1. **Task 5 — janela, bandeja e frontend de teste:** `tauri.conf.json` com janela transparente e always-on-top, tray nativo, `src/lib/ipc.ts` com `ping/get/set`, testes Vitest com IPC mockado e smoke manual.
+2. F2 — conversa com provider local.

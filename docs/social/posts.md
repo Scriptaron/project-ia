@@ -49,3 +49,17 @@ O erro de hoje foi mais humilhante: cinco erros de compilação porque faltavam 
 Agora são 8 testes passando. Próximo passo: redação de segredos em log, antes de qualquer chamada de rede entrar.
 
 Vocês também já caíram no erro de esquecer `use tauri::Manager;`?
+
+## 2026-12-17 — Task 4: logs sem segredos
+
+Task 4 concluída: antes de escrever qualquer linha de log, o app redige chaves de API e tokens Bearer.
+
+A decisão foi fazer a redação como uma função pura, `redact(&str) -> String`, testada separadamente de quem escreve o arquivo. Os testes fixaram duas coisas: a chave `sk-...` desaparece, e o token `Bearer ...` desaparece — mas a palavra "Bearer" fica, para o log continuar dizendo o que aconteceu sem revelar o valor.
+
+Sobre a escrita em si: o `log` recebe o diretório como parâmetro em vez de descobrir o caminho sozinho. É a mesma disciplina da trait `SettingsStore` — quem decide onde fica é o `lib.rs` (o `app_data_dir`), quem escreve é a infraestrutura. E falha em silêncio: se não der para abrir o arquivo, o app continua rodando. Logging nunca deve ser a razão de um crash.
+
+Duas regex resolvem o caso grande, mas não são garantia — é redução de risco. Ainda vale manter segredo fora do frontend e a nuvem desligada até existir consentimento explícito.
+
+Agora são 10 testes passando. Próximo passo: janela transparente, bandeja e os primeiros testes de frontend.
+
+Vocês redigem segredos antes de logar ou confiam que ninguém vai logar o que não deve?

@@ -16,6 +16,7 @@ pub fn run() {
         .setup(|app| {
             let dir = app.path().app_data_dir()?;
             std::fs::create_dir_all(&dir)?;
+            crate::infra::log::log(&dir.join("logs"), "startup", "I.A iniciado");
             let store = SqliteSettings::new(dir.join("settings.db"))
                 .expect("não consegui abrir o banco de configurações");
             app.manage(AppState { store: Arc::new(store) });
