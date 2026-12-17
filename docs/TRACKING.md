@@ -1,0 +1,55 @@
+# I.A (nome provisório) — acompanhamento do projeto
+
+Atualizado em 2026-12-16.
+
+## Visão geral
+
+Companheiro desktop local-first, na mesma ideia do Capri Desktop, com identidade própria: presença solta no desktop, conversa livre com personalidade e memória local. Sem coaching, sem telemetria, sem reutilização de assets do original. O autor implementa; a orientação é de mentororia.
+
+## Decisões técnicas
+
+- [0001 — Stack Tauri 2 + Rust](decisions/0001-stack.md)
+- Nome provisório: I.A. Licença do código: MIT ou Apache-2.0 (a confirmar).
+- Empoleirar-se em janelas é capacidade opcional da persona, não comportamento padrão.
+- Conversa livre; ações no PC, leitura de tela e reação a música ficam para fases futuras.
+- Personas serão manifestos de dados, nunca código executável; allowlist global pertence ao usuário.
+
+## Stack e arquitetura
+
+Tauri 2 · Rust · React + TypeScript · SQLite · provider local via HTTP.
+
+Camadas: UI React → comandos IPC → serviços de aplicação → domínio puro ← infraestrutura. O domínio não conhece framework. Uma janela webview transparente com modos glifo/painel; tray nativo em Rust.
+
+## Etapas concluídas
+
+- **F0 — estudo e design:** análise do repositório original, discussão de identidade e stack, desenho v3 aprovado.
+- **F1 — Task 1 (fundação, domínio):** scaffold Tauri na raiz, `Settings`, `StoreError`, trait `SettingsStore`, `impl Default`, teste `defaults_keep_companion_visible` passando, `.gitignore` com `/src-tauri/target/`, este documento e o ADR.
+
+`cargo test`: 1 passed, 0 failed.
+
+## Funcionalidades implementadas
+
+- Domínio de configurações com valores padrão (`always_on_top: true`, `start_minimized: false`).
+- Porta `SettingsStore` para futura persistência SQLite.
+- Documentação de processo e decisão de stack.
+
+## Problemas encontrados e soluções
+
+- **E0583 — `file not found for module domain`:** criamos `src/domain/settings.rs` sem `src/domain/mod.rs` e sem declarar o módulo em `lib.rs`. Corrigido com `pub mod domain;` em `lib.rs` e `pub mod settings;` em `domain/mod.rs`.
+- **`cargo test` reportou `0 tests` com saída `ok`:** resultado enganoso causado pelo módulo não compilado. Lição: conferir sempre a contagem de testes, não só o `ok`.
+- **Erro E0599 esperado:** o teste chamou `Settings::default()` antes do `impl Default`. Isso foi o FAIL deliberado do TDD; resolvido com a implementação.
+
+## Débitos técnicos
+
+- Comando `greet` do scaffold ainda presente; será substituído na Task 3.
+- Janela ainda na configuração padrão (800×600); transparência e always-on-top na Task 5.
+- ADR de licença e definição do nome definitivo pendentes.
+- Sem testes de frontend ainda (Vitest entra na Task 5).
+
+## Próximas tarefas
+
+1. **Task 2 — SettingsStore em SQLite:** testes `save_then_load_round_trips`, `first_run_uses_defaults` e `corrupt_row_returns_decode_error`.
+2. Task 3 — comandos IPC (`ping`, `settings_get`, `settings_set`).
+3. Task 4 — redação de segredos em log.
+4. Task 5 — janela, bandeja e frontend de teste.
+5. F2 — conversa com provider local.
