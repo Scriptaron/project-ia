@@ -46,6 +46,13 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 - ADR de licença e definição do nome definitivo pendentes.
 - Sem testes de frontend ainda (Vitest entra na Task 5).
 
+## Rotina de publicação no LinkedIn
+
+- Repositório público: https://github.com/Scriptaron/project-ia
+- Gatilho: ao concluir cada task ou commit.
+- O mentor gera um texto-base em `docs/social/posts.md` e repete na conversa; o autor edita com a própria voz e publica manualmente. Não existe publicação automática — não há credenciais de API do LinkedIn, e a voz do post deve ser do autor.
+- Formato: o que mudou → decisão técnica e motivo → erro encontrado e lição → próximo passo → pergunta para a rede.
+
 ## Próximas tarefas
 
 1. **Task 2 — SettingsStore em SQLite:** testes `save_then_load_round_trips`, `first_run_uses_defaults` e `corrupt_row_returns_decode_error`.
