@@ -1,16 +1,31 @@
+use std::sync::Arc;
+use tauri::Manager;
+
+pub mod commands;
 pub mod domain;
 pub mod infra;
+pub mod state;
 
-#[tauri::command]
-fn greet(name: &str) -> String {
-    format!("Hello, {}! You've been greeted from Rust!", name)
-}
+use crate::infra::sqlite_settings::SqliteSettings;
+use crate::state::AppState;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![greet])
+        .setup(|app| {
+            let dir = app.path().app_data_dir()?;
+            std::fs::create_dir_all(&dir)?;
+            let store = SqliteSettings::new(dir.join("settings.db"))
+                .expect("não consegui abrir o banco de configurações");
+            app.manage(AppState { store: Arc::new(store) });
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            commands::ping::ping,
+            commands::settings::settings_get,
+            commands::settings::settings_set
+        ])
         .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .expect("erro ao executar o Tauri");
 }

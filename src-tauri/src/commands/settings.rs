@@ -1,0 +1,94 @@
+use crate::domain::settings::{Settings, StoreError};
+use crate::state::AppState;
+
+fn describe(error: StoreError) -> String {
+    match error {
+        StoreError::Io(msg) => format!("Não consegui ler ou salvar: {}", msg),
+        StoreError::Decode(msg) => format!("Configuração inválida: {}", msg),
+    }
+}
+
+pub fn settings_get_impl(state: &AppState) -> Result<Settings, String> {
+    state.store.load().map_err(describe)
+}
+
+pub fn settings_set_impl(state: &AppState, settings: Settings) -> Result<(), String> {
+    state.store.save(&settings).map_err(describe)
+}
+
+#[tauri::command]
+pub fn settings_get(state: tauri::State<'_, AppState>) -> Result<Settings, String> {
+    settings_get_impl(&state)
+}
+
+#[tauri::command]
+pub fn settings_set(state: tauri::State<'_, AppState>, settings: Settings) -> Result<(), String> {
+    settings_set_impl(&state, settings)
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::{Arc, Mutex};
+    use crate::domain::settings::{Settings, SettingsStore, StoreError};
+    use crate::state::AppState;
+    use super::{settings_get_impl, settings_set_impl};
+
+    struct FakeStore {
+        saved: Mutex<Settings>,
+    }
+
+    impl SettingsStore for FakeStore {
+        fn load(&self) -> Result<Settings, StoreError> {
+            Ok(self.saved.lock().unwrap().clone())
+        }
+
+        fn save(&self, settings: &Settings) -> Result<(), StoreError> {
+            *self.saved.lock().unwrap() = settings.clone();
+            Ok(())
+        }
+    }
+
+    struct FailingStore;
+
+    impl SettingsStore for FailingStore {
+        fn load(&self) -> Result<Settings, StoreError> {
+            Err(StoreError::Io("disco indisponível".into()))
+        }
+
+        fn save(&self, _settings: &Settings) -> Result<(), StoreError> {
+            Err(StoreError::Decode("json inválido".into()))
+        }
+    }
+
+    fn app_state(store: Arc<dyn SettingsStore>) -> AppState {
+        AppState { store }
+    }
+
+    #[test]
+    fn settings_get_delegates_to_store() {
+        let wanted = Settings { always_on_top: false, start_minimized: true };
+        let fake = Arc::new(FakeStore { saved: Mutex::new(wanted.clone()) });
+        let state = app_state(fake);
+
+        let got = settings_get_impl(&state).unwrap();
+        assert_eq!(got, wanted);
+    }
+
+    #[test]
+    fn settings_set_delegates_to_store() {
+        let fake = Arc::new(FakeStore { saved: Mutex::new(Settings::default()) });
+        let state = app_state(fake.clone());
+
+        let wanted = Settings { always_on_top: false, start_minimized: true };
+        settings_set_impl(&state, wanted.clone()).unwrap();
+
+        assert_eq!(fake.load().unwrap(), wanted);
+    }
+
+    #[test]
+    fn store_error_becomes_string() {
+        let state = app_state(Arc::new(FailingStore));
+        let error = settings_get_impl(&state).unwrap_err();
+        assert!(error.contains("Não consegui ler"));
+    }
+}

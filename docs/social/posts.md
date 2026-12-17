@@ -35,3 +35,17 @@ Agora são 4 testes passando: 1 do domínio, 3 da persistência.
 Próximo passo: expor comandos IPC (`ping`, `settings_get`, `settings_set`) com funções puras testáveis por trás.
 
 Quando vocês implementam um store local: primeiro acesso deve devolver valor padrão em silêncio ou avisar o usuário?
+
+## 2026-12-17 — Task 3: comandos IPC
+
+Task 3 concluída: o frontend já consegue chamar o Rust. São três comandos — `ping`, `settings_get` e `settings_set`.
+
+O padrão que segui de novo foi separar a lógica da casca. Escrevi `settings_get_impl` e `settings_set_impl` como funções normais, testei com um `FakeStore` e um `FailingStore`, e só depois coloquei o `#[tauri::command]` em cima. Resultado: os testes rodam sem abrir janela, sem webview e sem banco. O comando virou uma casca de duas linhas.
+
+A trait `SettingsStore` que criamos na primeira task pagou o preço aqui: troquei o SQLite por um store falso nos testes sem mexer em nada do domínio. É exatamente o tipo de decisão que parece excesso no começo e depois devolve o investimento.
+
+O erro de hoje foi mais humilhante: cinco erros de compilação porque faltavam imports no `lib.rs`. O pior foi `app.path()` e `app.manage()` — o método "não existia" porque a trait `Manager` não estava no escopo. Em Rust, método de trait só existe depois que você importa a trait. O compilador avisa, mas é fácil ignorar o `help:` quando a lista de erros é grande.
+
+Agora são 8 testes passando. Próximo passo: redação de segredos em log, antes de qualquer chamada de rede entrar.
+
+Vocês também já caíram no erro de esquecer `use tauri::Manager;`?

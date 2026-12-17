@@ -25,13 +25,15 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 - **F0 — estudo e design:** análise do repositório original, discussão de identidade e stack, desenho v3 aprovado.
 - **F1 — Task 1 (fundação, domínio):** scaffold Tauri na raiz, `Settings`, `StoreError`, trait `SettingsStore`, `impl Default`, teste `defaults_keep_companion_visible` passando, `.gitignore` com `/src-tauri/target/`, este documento e o ADR.
 - **F1 — Task 2 (persistência):** `rusqlite` com `bundled`, `SqliteSettings` implementando `SettingsStore`, tabela `settings`, testes de round-trip, first-run e JSON corrompido.
+- **F1 — Task 3 (IPC):** `AppState` com `Arc<dyn SettingsStore>`, funções puras `settings_get_impl` / `settings_set_impl`, comandos `ping`, `settings_get` e `settings_set`, estado registrado via `.manage()` em `app_data_dir`.
 
-`cargo test`: 4 passed, 0 failed.
+`cargo test`: 8 passed, 0 failed.
 
 ## Funcionalidades implementadas
 
 - Domínio de configurações com valores padrão (`always_on_top: true`, `start_minimized: false`).
 - Persistência SQLite de `Settings` com `rusqlite`, incluindo primeiro acesso com valores padrão e erro de JSON corrompido mapeado para `StoreError::Decode`.
+- Comandos IPC tipados com lógica pura testável por trás; erros do domínio traduzidos para mensagens legíveis na fronteira.
 - Documentação de processo e decisão de stack.
 
 ## Problemas encontrados e soluções
@@ -40,10 +42,11 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 - **`cargo test` reportou `0 tests` com saída `ok`:** resultado enganoso causado pelo módulo não compilado. Lição: conferir sempre a contagem de testes, não só o `ok`.
 - **Erro E0599 esperado:** o teste chamou `Settings::default()` antes do `impl Default`. Isso foi o FAIL deliberado do TDD; resolvido com a implementação.
 - **`warning: function temp_db is never used`:** helper de teste compilado no build normal. Corrigido movendo-o para dentro de `mod tests`, com os imports de tempo também no módulo e sem `#[test]` nele.
+- **5 erros em `lib.rs` (E0422/E0433/E0599):** `AppState`, `Arc`, `SqliteSettings`, `path()` e `manage()` não encontrados. Causa: imports faltando. Corrigido com `use std::sync::Arc;`, `use tauri::Manager;`, `use crate::state::AppState;` e `use crate::infra::sqlite_settings::SqliteSettings;`. Lição: métodos de trait (`path`, `manage`) só existem quando o trait está no escopo.
+- **Botão `Greet` quebrado no frontend:** ao remover o comando `greet` do core, o `App.tsx` do scaffold continuava chamando `invoke("greet")`. Corrigido trocando por `invoke("ping")`; `pnpm build` passou. Lição: teste de Rust não pega contrato de frontend — precisa de teste/smoke no front (entrará na Task 5).
 
 ## Débitos técnicos
 
-- Comando `greet` do scaffold ainda presente; será substituído na Task 3.
 - Janela ainda na configuração padrão (800×600); transparência e always-on-top na Task 5.
 - ADR de licença e definição do nome definitivo pendentes.
 - Sem testes de frontend ainda (Vitest entra na Task 5).
@@ -57,7 +60,6 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 
 ## Próximas tarefas
 
-1. **Task 3 — comandos IPC:** `ping`, `settings_get`, `settings_set`, com funções `*_impl` puras testadas antes das cascas `#[tauri::command]`.
-2. Task 4 — redação de segredos em log.
-3. Task 5 — janela, bandeja e frontend de teste.
-4. F2 — conversa com provider local.
+1. **Task 4 — redação de segredos em log:** `redact` com testes para chaves `sk-` e `Bearer`, `log` aplicando a redação antes de escrever.
+2. Task 5 — janela, bandeja e frontend de teste.
+3. F2 — conversa com provider local.
