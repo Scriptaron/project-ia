@@ -137,3 +137,17 @@ A verificação encontrou uma falha minha no desenho: `dyn FnMut(&str)` com `asy
 Agora são 25 testes Rust e 5 de frontend passando. Validei o NDJSON com `stream: true` contra o Ollama real; falta só ver a resposta aparecendo na janela.
 
 Vocês preferem streaming com eventos globais ou com canais por chamada?
+
+## 2026-18-12 — Visual: primeira passada (sem "AI slop")
+
+O painel do I.A estava com cara de formulário de navegador: fonte serif, botões cinza, input branco e texto cortado. Fiz uma melhoria pequena só para poder mostrar sem vergonha.
+
+Antes de escolher cor, fui ver o Capri de verdade: o repo `CapriChooms/CapriCore`, o site oficial e o canal com trailer. O que me chamou atenção não foi a arte — não vou copiar nada dela — foi a composição: o personagem é o centro, o texto flutua numa bolha escura com ponteiro, e os controles são quase invisíveis. Era isso que faltava.
+
+Escolhi uma paleta que não gritasse "IA": tinta quente, osso, cobre e verde salva. Sem violeta, sem glow neon, sem blur de SaaS. O ponteiro da bolha e o mark geométrico são forma nossa.
+
+A causa do texto cortado não era a fonte: era um `.panel { width: 560px }` dentro de uma janela de 220 px. O conteúdo transbordava e o navegador desenhava scrollbar. Tirei a largura fixa e deixei tudo caber de verdade.
+
+Não mexi em comando, IPC, domínio nem no Ollama. Continua 25 testes Rust e 5 de frontend passando. Agora dá para postar sem envergonhar.
+
+Vocês também evitam paleta violeta em projeto de IA, ou isso já é moda que passou?

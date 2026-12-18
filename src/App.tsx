@@ -12,6 +12,7 @@ function App() {
   const [lines, setLines] = useState<ChatLine[]>([]);
   const [busy, setBusy] = useState(false);
   const nextId = useRef(0);
+  const connected = status === "pong";
 
   async function connect() {
     setStatus(await ping());
@@ -50,34 +51,51 @@ function App() {
 
   return (
     <main className={`container ${mode}`}>
-      <h1>I.A</h1>
-      <button type="button" onClick={connect}>Conectar</button>
-      <p>{status === "pong" ? "conectado" : status}</p>
-      <button type="button" onClick={() => setMode(mode === "glyph" ? "panel" : "glyph")}>
-        {mode === "glyph" ? "Abrir painel" : "Recolher"}
-      </button>
+      <header className="brand">
+        <span className="mark" aria-hidden="true" />
+        <span className="name">I.A</span>
+        <span className={`status ${connected ? "on" : ""}`}>
+          {connected ? "PRESENTE" : "AGUARDANDO"}
+        </span>
+      </header>
 
-      {mode === "panel" && (
-        <section className="chat">
-          <div className="log">
-            {lines.map((line) => (
-              <p key={line.id} className={line.role}>{line.text}</p>
-            ))}
-          </div>
-          <div className="composer">
-            <input
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && send()}
-              disabled={busy}
-              placeholder="Fale com o I.A"
-            />
-            <button type="button" onClick={send} disabled={busy || !draft.trim()}>
-              Enviar
-            </button>
-          </div>
-        </section>
-      )}
+      <section className="bubble" aria-label="conversa">
+        <div className="log">
+          {lines.map((line) => (
+            <p key={line.id} className={line.role}>{line.text}</p>
+          ))}
+        </div>
+      </section>
+
+      <div className="composer">
+        <input
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && send()}
+          disabled={busy}
+          placeholder="fale com o I.A"
+        />
+        <button
+          type="button"
+          className="send"
+          onClick={send}
+          disabled={busy || !draft.trim()}
+          aria-label="Enviar"
+        >
+          ↑
+        </button>
+      </div>
+
+      <div className="controls">
+        <button type="button" className="ghost" onClick={connect}>conectar</button>
+        <button
+          type="button"
+          className="ghost"
+          onClick={() => setMode(mode === "glyph" ? "panel" : "glyph")}
+        >
+          {mode === "glyph" ? "abrir painel" : "recolher"}
+        </button>
+      </div>
     </main>
   );
 }

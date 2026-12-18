@@ -1,10 +1,228 @@
-.glyph { width: 200px; }
-.panel { width: 560px; }
+:root {
+  color-scheme: dark;
+  --ink: #14120f;
+  --ink-2: #201c18;
+  --line: #4a3a2c;
+  --paper: #e8dfd0;
+  --muted: #a89b8b;
+  --copper: #c88a4a;
+  --sage: #8fae8a;
+}
 
-.chat { display: flex; flex-direction: column; gap: 8px; }
-.log { max-height: 320px; overflow-y: auto; }
-.log p { margin: 4px 0; }
-.log .user { text-align: right; }
-.log .assistant { text-align: left; }
-.composer { display: flex; gap: 6px; }
-.composer input { flex: 1; }
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: transparent;
+}
+
+body {
+  overflow: hidden;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--paper);
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+.container {
+  width: 100%;
+  height: 100%;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: linear-gradient(160deg, var(--ink-2), var(--ink));
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.38),
+    inset 0 1px 0 rgba(255, 240, 220, 0.05);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mark {
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--copper);
+  border-radius: 5px;
+  transform: rotate(45deg);
+  display: grid;
+  place-items: center;
+}
+
+.mark::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--copper);
+}
+
+.name {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+}
+
+.status {
+  margin-left: auto;
+  padding: 3px 6px;
+  border: 1px solid rgba(143, 174, 138, 0.26);
+  border-radius: 6px;
+  background: rgba(143, 174, 138, 0.07);
+  color: var(--muted);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+}
+
+.status.on {
+  color: var(--sage);
+}
+
+.status::before {
+  content: "● ";
+  font-size: 7px;
+}
+
+.bubble {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 9px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #181512;
+}
+
+.bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -6px;
+  left: 26px;
+  width: 11px;
+  height: 11px;
+  background: #181512;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  transform: rotate(45deg);
+}
+
+.log {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+.log::-webkit-scrollbar {
+  width: 4px;
+}
+
+.log::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 4px;
+}
+
+.log p {
+  max-width: 100%;
+  margin: 0;
+  padding: 6px 8px;
+  border-radius: 9px;
+  font-size: 10.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.log .user {
+  align-self: flex-end;
+  background: rgba(200, 138, 74, 0.14);
+  border: 1px solid rgba(200, 138, 74, 0.22);
+}
+
+.log .assistant {
+  align-self: flex-start;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.composer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.composer:focus-within {
+  border-color: var(--copper);
+}
+
+.composer input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  font-size: 10.5px;
+}
+
+.composer input::placeholder {
+  color: var(--muted);
+}
+
+.send {
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 6px;
+  background: rgba(200, 138, 74, 0.28);
+  color: var(--paper);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.send:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.controls {
+  display: flex;
+  gap: 6px;
+}
+
+.ghost {
+  flex: 1;
+  padding: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--muted);
+  font-size: 9.5px;
+  cursor: pointer;
+}
+
+.ghost:hover {
+  color: var(--paper);
+  border-color: var(--line);
+}

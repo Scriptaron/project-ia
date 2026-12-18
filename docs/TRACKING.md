@@ -49,6 +49,10 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 
 `cargo test`: 25 passed · `cargo fmt --check`: limpo · `pnpm test`: 5 passed · `pnpm build`: ok.
 
+- **Visual (primeira passada):** `App.css` reescrito com reset global, painel em tinta quente/osso/cobre/salva, bolha de fala com ponteiro próprio, chip `PRESENTE`, input escuro e controles discretos; `App.tsx` ganha cabeçalho, bolha e botões. Removido `.panel { width: 560px }`, que estourava a janela de 220 px e gerava a scrollbar. Sem arte, nome, voz ou personalidade do Capri.
+
+`pnpm test`: 5 passed · `pnpm build`: exit 0.
+
 ## Funcionalidades implementadas
 
 - Domínio de configurações com valores padrão (`always_on_top: true`, `start_minimized: false`).
@@ -62,6 +66,7 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 - Campo de conversa no painel do frontend, com contrato IPC testado com `invoke` mockado.
 - Smoke real do provider local: modelo baixado no D e conversa funcionando na interface.
 - Streaming de resposta via `Channel` do Tauri, com callback de domínio desacoplado do framework.
+- Interface com identidade própria: bolha flutuante, mark geométrico e paleta tinta/cobre/salva.
 - Documentação de processo e decisão de stack.
 
 ## Problemas encontrados e soluções
@@ -87,11 +92,13 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 - **`send_message_stream` não importado em `chat.rs`:** E0425. Corrigido no `use` do topo.
 - **`vi.mock` duplicado e `chatSendStream` não importado** em `ipc.test.ts`; o mock de `invoke` assumia um segundo argumento sempre presente. Corrigido com mock único e `args?.onEvent?.`.
 - **`useState` trocado por `useRef` em `App.tsx`:** `useRef` não dispara re-renderização; os valores da UI voltaram para `useState`, e `useRef` ficou só no contador de ids. `ChatLine` ganhou `id` para a linha provisória ser preenchida sem reciclagem do React.
+- **`.panel { width: 560px }` em janela de 220 px:** o conteúdo transbordava e o navegador desenhava scrollbar horizontal, com texto cortado. Corrigido usando `width: 100%` no contêiner. Lição: CSS de painel precisa respeitar o tamanho da janela do Tauri.
+- **Licença do CapriCore atualizada:** o README atual diz código GPL-3.0-only, com arte/vozes em termos separados — a informação antiga de PolyForm estava desatualizada. Clean-room continua sendo a nossa escolha.
 
 ## Débitos técnicos
 
 - O botão "Abrir painel" troca só o layout via CSS; redimensionar a janela de verdade exige `getCurrentWindow().setSize()` e permissão de capability.
-- Identidade visual do glifo e animações ficam para F6; hoje a UI ainda é funcional e simples.
+- Identidade visual de verdade (arte própria, animações, expressões) fica para F6; hoje o mark é só CSS.
 - Conversa vive só em memória: some ao reiniciar e cresce sem limite de contexto.
 - Erro de provider aparece na UI como linha do assistente; diferenciar visualmente depois.
 - Modelo vem de `IA_MODEL` com fallback `llama3.2`; ainda não há seletor na UI.
