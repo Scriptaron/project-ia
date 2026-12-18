@@ -14,7 +14,10 @@ impl Default for Settings {
 }
 
 #[derive(Debug)]
-pub enum StoreError { Io(String), Decode(String) }
+pub enum StoreError {
+    Io(String),
+    Decode(String),
+}
 
 pub trait SettingsStore: Send + Sync {
     fn load(&self) -> Result<Settings, StoreError>;

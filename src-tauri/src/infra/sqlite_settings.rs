@@ -1,6 +1,6 @@
-use std::path::PathBuf;
-use rusqlite::{params, Connection, OptionalExtension};
 use crate::domain::settings::{Settings, SettingsStore, StoreError};
+use rusqlite::{Connection, OptionalExtension, params};
+use std::path::PathBuf;
 
 pub struct SqliteSettings {
     path: PathBuf,
@@ -8,14 +8,13 @@ pub struct SqliteSettings {
 
 impl SqliteSettings {
     pub fn new(path: PathBuf) -> Result<Self, StoreError> {
-        let conn = Connection::open(&path)
-            .map_err(|e| StoreError::Io(e.to_string()))?;
+        let conn = Connection::open(&path).map_err(|e| StoreError::Io(e.to_string()))?;
 
         conn.execute_batch(
             "CREATE TABLE IF NOT EXISTS settings (\
              key TEXT PRIMARY KEY, \
              value TEXT NOT NULL\
-             );"
+             );",
         )
         .map_err(|e| StoreError::Io(e.to_string()))?;
 
@@ -25,30 +24,30 @@ impl SqliteSettings {
 
 impl SettingsStore for SqliteSettings {
     fn load(&self) -> Result<Settings, StoreError> {
-        let conn = Connection::open(&self.path)
-            .map_err(|e| StoreError::Io(e.to_string()))?;
+        let conn = Connection::open(&self.path).map_err(|e| StoreError::Io(e.to_string()))?;
 
-        let raw: Option<String> = conn.query_row(
-            "SELECT value FROM settings WHERE key = ?1",
-            ["app"],
-            |row| row.get(0),
-        )
-        .optional()
-        .map_err(|e| StoreError::Io(e.to_string()))?;
+        let raw: Option<String> = conn
+            .query_row(
+                "SELECT value FROM settings WHERE key = ?1",
+                ["app"],
+                |row| row.get(0),
+            )
+            .optional()
+            .map_err(|e| StoreError::Io(e.to_string()))?;
 
         match raw {
             None => Ok(Settings::default()),
-            Some(text) => serde_json::from_str(&text)
-                .map_err(|e| StoreError::Decode(e.to_string())),
+            Some(text) => {
+                serde_json::from_str(&text).map_err(|e| StoreError::Decode(e.to_string()))
+            }
         }
     }
 
     fn save(&self, settings: &Settings) -> Result<(), StoreError> {
-        let value = serde_json::to_string(settings)
-            .map_err(|e| StoreError::Decode(e.to_string()))?;
+        let value =
+            serde_json::to_string(settings).map_err(|e| StoreError::Decode(e.to_string()))?;
 
-        let conn = Connection::open(&self.path)
-            .map_err(|e| StoreError::Io(e.to_string()))?;
+        let conn = Connection::open(&self.path).map_err(|e| StoreError::Io(e.to_string()))?;
 
         conn.execute(
             "INSERT INTO settings(key, value) VALUES (?1, ?2) \
@@ -70,7 +69,10 @@ mod tests {
     fn save_then_load_round_trips() {
         let path = temp_db("roundtrip");
         let store = SqliteSettings::new(path).unwrap();
-        let wanted = Settings { always_on_top: false, start_minimized: true };
+        let wanted = Settings {
+            always_on_top: false,
+            start_minimized: true,
+        };
         store.save(&wanted).unwrap();
         assert_eq!(store.load().unwrap(), wanted);
     }
@@ -94,7 +96,10 @@ mod tests {
         assert!(matches!(store.load().unwrap_err(), StoreError::Decode(_)));
     }
     fn temp_db(name: &str) -> PathBuf {
-        let nanos = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
+        let nanos = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
         std::env::temp_dir().join(format!("ia-{}-{}-{}.db", name, std::process::id(), nanos))
     }
 }

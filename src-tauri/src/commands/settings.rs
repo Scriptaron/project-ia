@@ -28,10 +28,10 @@ pub fn settings_set(state: tauri::State<'_, AppState>, settings: Settings) -> Re
 
 #[cfg(test)]
 mod tests {
-    use std::sync::{Arc, Mutex};
+    use super::{settings_get_impl, settings_set_impl};
     use crate::domain::settings::{Settings, SettingsStore, StoreError};
     use crate::state::AppState;
-    use super::{settings_get_impl, settings_set_impl};
+    use std::sync::{Arc, Mutex};
 
     struct FakeStore {
         saved: Mutex<Settings>,
@@ -66,8 +66,13 @@ mod tests {
 
     #[test]
     fn settings_get_delegates_to_store() {
-        let wanted = Settings { always_on_top: false, start_minimized: true };
-        let fake = Arc::new(FakeStore { saved: Mutex::new(wanted.clone()) });
+        let wanted = Settings {
+            always_on_top: false,
+            start_minimized: true,
+        };
+        let fake = Arc::new(FakeStore {
+            saved: Mutex::new(wanted.clone()),
+        });
         let state = app_state(fake);
 
         let got = settings_get_impl(&state).unwrap();
@@ -76,10 +81,15 @@ mod tests {
 
     #[test]
     fn settings_set_delegates_to_store() {
-        let fake = Arc::new(FakeStore { saved: Mutex::new(Settings::default()) });
+        let fake = Arc::new(FakeStore {
+            saved: Mutex::new(Settings::default()),
+        });
         let state = app_state(fake.clone());
 
-        let wanted = Settings { always_on_top: false, start_minimized: true };
+        let wanted = Settings {
+            always_on_top: false,
+            start_minimized: true,
+        };
         settings_set_impl(&state, wanted.clone()).unwrap();
 
         assert_eq!(fake.load().unwrap(), wanted);

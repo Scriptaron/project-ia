@@ -12,9 +12,15 @@
   "app": {
     "windows": [
       {
-        "title": "project-ia",
-        "width": 800,
-        "height": 600
+        "label": "main",
+        "title": "I.A",
+        "width": 220,
+        "height": 260,
+        "transparent": true,
+        "alwaysOnTop": true,
+        "decorations": false,
+        "resizable": false,
+        "center": true
       }
     ],
     "security": {
