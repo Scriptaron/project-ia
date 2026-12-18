@@ -91,3 +91,17 @@ Para testar código assíncrono precisei de Tokio só como dependência de desen
 Agora são 12 testes Rust passando. Ainda não há nenhuma chamada de rede: a próxima fatia implementa o provider Ollama e aí entra HTTP.
 
 Vocês escrevem os testes de erro antes ou depois do caminho feliz?
+
+## 2026-18-12 — F2 fatia 2: provider Ollama
+
+A trait `AiProvider` agora tem uma implementação de verdade: `OllamaProvider` chama `POST /api/chat` em `127.0.0.1:11434`, manda o histórico serializado e lê `message.content` da resposta.
+
+Separei de novo o que é puro do que depende de mundo externo. `parse_reply` recebe o JSON como texto e virou três testes: extrai o conteúdo, rejeita JSON quebrado e rejeita resposta sem `content`. A chamada HTTP em si não tem teste automatizado — ela depende de um servidor rodando e entra no smoke da próxima fatia. Não finjo que está coberto só porque o teste ao lado passou.
+
+Detalhes que importam: timeout de 30 segundos em toda chamada, `error_for_status()` para não tratar 500 como resposta válida, e o modelo passado no construtor em vez de chutar um nome fixo no código.
+
+Tem uma dívida honesta: se o Ollama responder `{"error":"model not found"}` com status 200, meu parser devolve erro de decode em vez de uma mensagem clara. Já está registrado para a próxima fatia, junto com o streaming — por enquanto a resposta vem inteira, com `stream: false`.
+
+Agora são 15 testes passando. Próximo passo: comando de chat, estado da conversa e resposta aparecendo na interface.
+
+Quando vocês separam parsing de transporte, os testes também ficam mais honestos, ou vocês preferem testar o caminho inteiro com um servidor falso?

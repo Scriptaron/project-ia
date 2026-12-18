@@ -35,6 +35,10 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 
 `cargo test`: 12 passed · `cargo fmt --check`: limpo.
 
+- **F2 — fatia 2 (provider Ollama):** `OllamaProvider` implementando `AiProvider` via `POST /api/chat` com `reqwest`, timeout de 30 s, mapeamento de erros de rede e parsing puro da resposta com três testes. Nenhum teste exige Ollama instalado.
+
+`cargo test`: 15 passed.
+
 ## Funcionalidades implementadas
 
 - Domínio de configurações com valores padrão (`always_on_top: true`, `start_minimized: false`).
@@ -43,6 +47,7 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 - Logs com redação de chaves `sk-` e tokens `Bearer` antes da gravação em disco.
 - Janela glifo transparente e bandeja do sistema; contrato IPC tipado no frontend com testes mockados.
 - Modelo de conversa no domínio e trait `AiProvider`, com caso de uso testável sem servidor nem rede.
+- Implementação concreta do provider via Ollama HTTP, com parsing testado isoladamente da rede.
 - Documentação de processo e decisão de stack.
 
 ## Problemas encontrados e soluções
@@ -63,6 +68,8 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 
 - O botão "Abrir painel" troca só o layout via CSS; redimensionar a janela de verdade exige `getCurrentWindow().setSize()` e permissão de capability.
 - Identidade visual do glifo e animações ficam para F6; hoje a UI ainda é funcional e simples.
+- Se o Ollama responder `{"error":"..."}` com HTTP 200, o parser devolve `Decode`; tratar esse campo explicitamente na F2.3.
+- Resposta ainda não é transmitida em streaming: o provider usa `stream: false`.
 - ADR de licença e definição do nome definitivo pendentes.
 
 ## Rotina de publicação no LinkedIn
@@ -74,5 +81,4 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 
 ## Próximas tarefas
 
-1. **F2 — fatia 2 (provider Ollama):** implementação de `AiProvider` via HTTP (`POST /api/chat`), com testes de parsing da resposta e tratamento de erro de rede.
-2. **F2 — fatia 3:** comando IPC de chat, estado da conversa e streaming da resposta para a UI.
+1. **F2 — fatia 3:** comando IPC `chat_send`, estado da conversa no `AppState`, erros traduzidos para a UI e streaming da resposta.
