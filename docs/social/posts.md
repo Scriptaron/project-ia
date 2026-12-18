@@ -116,6 +116,8 @@ Também fechei a dívida do `{"error":"..."}` com HTTP 200: `parse_reply` agora 
 
 Três erros apareceram na verificação. O `let model` tinha ficado em escopo de módulo — Rust não permite variável global com `let`. O teste do frontend chamava `chatSend` sem importar. E o helper de teste de configurações quebrou quando `AppState` ganhou campos novos. São erros de fronteira: o teste de domínio não os vê, o compilador vê.
 
-Agora são 19 testes Rust e 4 de frontend passando. Ainda não fiz smoke com o Ollama — ele não está instalado nesta máquina, então a chamada HTTP real segue sem validação prática. Streaming fica para a próxima fatia porque muda o contrato do IPC.
+Agora são 19 testes Rust e 4 de frontend passando. Na sequência fiz o smoke de verdade: instalei o Ollama, apontei `OLLAMA_MODELS` para o D (o C tinha só 32 GB livres), baixei o `qwen2.5:0.5b` e chamei `api/chat` com o mesmo payload do provider antes de testar na interface. A resposta apareceu na UI. Agora a frase "funciona" deixou de ser inferência de teste e virou observação.
+
+Streaming fica para a próxima fatia porque muda o contrato do IPC.
 
 Quando vocês mudam uma struct de estado compartilhado, vocês rodam os testes antes ou depois de caçar todos os construtores?

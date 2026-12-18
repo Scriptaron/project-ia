@@ -43,6 +43,8 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 
 `cargo test`: 19 passed · `cargo fmt --check`: limpo · `pnpm test`: 4 passed · `pnpm build`: ok.
 
+**Smoke real (F2 validada):** Ollama instalado, `OLLAMA_MODELS = D:\Ollama\models` (usuário), modelo `qwen2.5:0.5b` baixado (397 MB, blobs no D e nada no C), servidor na porta 11434. `api/chat` chamado com o mesmo payload do provider e resposta exibida na UI.
+
 ## Funcionalidades implementadas
 
 - Domínio de configurações com valores padrão (`always_on_top: true`, `start_minimized: false`).
@@ -54,6 +56,7 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 - Implementação concreta do provider via Ollama HTTP, com parsing testado isoladamente da rede.
 - Comando `chat_send` com conversa em memória no `AppState`, provider trocável por trait e erros traduzidos para a UI.
 - Campo de conversa no painel do frontend, com contrato IPC testado com `invoke` mockado.
+- Smoke real do provider local: modelo baixado no D e conversa funcionando na interface.
 - Documentação de processo e decisão de stack.
 
 ## Problemas encontrados e soluções
@@ -83,7 +86,6 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 - Erro de provider aparece na UI como linha do assistente; diferenciar visualmente depois.
 - Modelo vem de `IA_MODEL` com fallback `llama3.2`; ainda não há seletor na UI.
 - Resposta ainda não é transmitida em streaming: o provider usa `stream: false` (próxima fatia).
-- Smoke com Ollama real pendente: `ollama` não está instalado nesta máquina e a porta 11434 não escuta.
 - ADR de licença e definição do nome definitivo pendentes.
 
 ## Rotina de publicação no LinkedIn
@@ -96,5 +98,5 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 ## Próximas tarefas
 
 1. **F2 — fatia 4 (streaming):** trocar `stream: false` por stream de eventos via canal Tauri; contrato do IPC muda de `Promise<string>` para evento + fim.
-2. **Smoke com Ollama:** instalar Ollama, baixar um modelo, definir `IA_MODEL` e testar `chat_send` de verdade.
-3. Persistência e limite do histórico de conversa.
+2. Persistência e limite do histórico de conversa.
+3. Desafogar o C: mover `src-tauri/target` (17,81 GB) para o D via `CARGO_TARGET_DIR` e remover o antigo após validar. Recompila tudo e pode disparar o `error 4551` do Smart App Control.
