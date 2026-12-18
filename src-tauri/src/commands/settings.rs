@@ -29,9 +29,22 @@ pub fn settings_set(state: tauri::State<'_, AppState>, settings: Settings) -> Re
 #[cfg(test)]
 mod tests {
     use super::{settings_get_impl, settings_set_impl};
+    use crate::domain::conversation::{Conversation, Message};
+    use crate::domain::provider::{AiProvider, ProviderError};
     use crate::domain::settings::{Settings, SettingsStore, StoreError};
     use crate::state::AppState;
+    use async_trait::async_trait;
     use std::sync::{Arc, Mutex};
+    use tokio::sync::Mutex as AsyncMutex;
+
+    struct NoopProvider;
+
+    #[async_trait]
+    impl AiProvider for NoopProvider {
+        async fn ask(&self, _messages: &[Message]) -> Result<String, ProviderError> {
+            Ok(String::new())
+        }
+    }
 
     struct FakeStore {
         saved: Mutex<Settings>,
@@ -61,7 +74,11 @@ mod tests {
     }
 
     fn app_state(store: Arc<dyn SettingsStore>) -> AppState {
-        AppState { store }
+        AppState {
+            store,
+            provider: Arc::new(NoopProvider),
+            conversation: AsyncMutex::new(Conversation::default()),
+        }
     }
 
     #[test]

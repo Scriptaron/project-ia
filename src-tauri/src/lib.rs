@@ -9,8 +9,11 @@ pub mod domain;
 pub mod infra;
 pub mod state;
 
+use crate::domain::conversation::Conversation;
+use crate::infra::ollama::OllamaProvider;
 use crate::infra::sqlite_settings::SqliteSettings;
 use crate::state::AppState;
+use tokio::sync::Mutex;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -55,13 +58,18 @@ pub fn run() {
                 .build(app)?;
             let store = SqliteSettings::new(dir.join("settings.db"))
                 .expect("não consegui abrir o banco de configurações");
+            let model = std::env::var("IA_MODEL").unwrap_or_else(|_| "llama3.2".into());
+            let provider = OllamaProvider::new(model);
             app.manage(AppState {
                 store: Arc::new(store),
+                provider: Arc::new(provider),
+                conversation: Mutex::new(Conversation::default()),
             });
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
             commands::ping::ping,
+            commands::chat::chat_send,
             commands::settings::settings_get,
             commands::settings::settings_set
         ])

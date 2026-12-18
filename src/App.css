@@ -1,2 +1,10 @@
 .glyph { width: 200px; }
 .panel { width: 560px; }
+
+.chat { display: flex; flex-direction: column; gap: 8px; }
+.log { max-height: 320px; overflow-y: auto; }
+.log p { margin: 4px 0; }
+.log .user { text-align: right; }
+.log .assistant { text-align: left; }
+.composer { display: flex; gap: 6px; }
+.composer input { flex: 1; }

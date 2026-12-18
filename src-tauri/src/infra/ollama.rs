@@ -26,13 +26,22 @@ struct ResponseMessage {
 
 #[derive(Deserialize)]
 struct ChatResponse {
-    message: ResponseMessage,
+    message: Option<ResponseMessage>,
+    error: Option<String>,
 }
 
 pub fn parse_reply(body: &str) -> Result<String, ProviderError> {
     let parsed: ChatResponse =
         serde_json::from_str(body).map_err(|e| ProviderError::Decode(e.to_string()))?;
-    Ok(parsed.message.content)
+
+    if let Some(error) = parsed.error {
+        return Err(ProviderError::Decode(error));
+    }
+
+    parsed
+        .message
+        .map(|m| m.content)
+        .ok_or_else(|| ProviderError::Decode("resposta sem conteúdo".into()))
 }
 
 fn role_name(role: &Role) -> &'static str {
@@ -98,6 +107,13 @@ impl AiProvider for OllamaProvider {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn parse_reply_reports_server_error() {
+        let body = r#"{"error":"model not found"}"#;
+        let error = parse_reply(body).unwrap_err();
+        assert!(matches!(error, ProviderError::Decode(msg) if msg == "model not found"));
+    }
 
     #[test]
     fn parse_reply_extracts_content() {

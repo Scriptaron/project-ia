@@ -9,6 +9,10 @@ export function ping(): Promise<string> {
   return invoke<string>("ping");
 }
 
+export function chatSend(text: string): Promise<string> {
+  return invoke<string>("chat_send", { text });
+}
+
 export function settingsGet(): Promise<Settings> {
   return invoke<Settings>("settings_get");
 }

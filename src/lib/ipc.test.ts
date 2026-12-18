@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 
 import { invoke } from "@tauri-apps/api/core";
-import { ping, settingsGet, settingsSet } from "./ipc";
+import { chatSend, ping, settingsGet, settingsSet } from "./ipc";
 
 const mockedInvoke = vi.mocked(invoke);
 
@@ -14,6 +14,12 @@ describe("ipc", () => {
     mockedInvoke.mockResolvedValue("pong");
     await expect(ping()).resolves.toBe("pong");
     expect(mockedInvoke).toHaveBeenCalledWith("ping");
+  });
+
+  it("chatSend forwards text and returns reply", async () => {
+    mockedInvoke.mockResolvedValue("oi");
+    await expect(chatSend("olá")).resolves.toBe("oi");
+    expect(mockedInvoke).toHaveBeenCalledWith("chat_send", { text: "olá" });
   });
 
   it("settingsGet returns parsed settings", async () => {

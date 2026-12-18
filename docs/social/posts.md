@@ -105,3 +105,17 @@ Tem uma dívida honesta: se o Ollama responder `{"error":"model not found"}` com
 Agora são 15 testes passando. Próximo passo: comando de chat, estado da conversa e resposta aparecendo na interface.
 
 Quando vocês separam parsing de transporte, os testes também ficam mais honestos, ou vocês preferem testar o caminho inteiro com um servidor falso?
+
+## 2026-18-12 — F2 fatia 3: conversa na interface (F2 concluída)
+
+A F2 fechou: agora dá para digitar no painel e receber uma resposta do modelo local. O comando `chat_send` pega o estado da conversa, chama o caso de uso `send_message` e devolve o texto. A UI só cuida de desenhar as linhas.
+
+Coloquei provider e conversa no `AppState`. A conversa usa `Mutex` do Tokio, não da std, porque o comando é assíncrono e o guard precisa atravessar um `await` — o mutex da std não é `Send` nesse ponto, e o Tauri exige um futuro `Send`. Pode parecer detalhe de implementação, mas é o tipo de escolha que causa erro de compilação em vez de bug em produção.
+
+Também fechei a dívida do `{"error":"..."}` com HTTP 200: `parse_reply` agora lê o campo `error` e devolve a mensagem do servidor. Antes isso virava um erro de JSON genérico. Mudança pequena, diferença grande na hora de diagnosticar um "model not found".
+
+Três erros apareceram na verificação. O `let model` tinha ficado em escopo de módulo — Rust não permite variável global com `let`. O teste do frontend chamava `chatSend` sem importar. E o helper de teste de configurações quebrou quando `AppState` ganhou campos novos. São erros de fronteira: o teste de domínio não os vê, o compilador vê.
+
+Agora são 19 testes Rust e 4 de frontend passando. Ainda não fiz smoke com o Ollama — ele não está instalado nesta máquina, então a chamada HTTP real segue sem validação prática. Streaming fica para a próxima fatia porque muda o contrato do IPC.
+
+Quando vocês mudam uma struct de estado compartilhado, vocês rodam os testes antes ou depois de caçar todos os construtores?

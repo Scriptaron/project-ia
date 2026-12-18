@@ -1,6 +1,6 @@
 # I.A (nome provisório) — acompanhamento do projeto
 
-Atualizado em 2026-12-16.
+Atualizado em 2026-12-18.
 
 ## Visão geral
 
@@ -39,6 +39,10 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 
 `cargo test`: 15 passed.
 
+- **F2 — fatia 3 (chat ponta a ponta):** `AppState` passa a ter `Arc<dyn AiProvider>` e `Mutex<Conversation>` (Tokio); comando `chat_send` com `*_impl` testável, tradução de `ProviderError` para texto legível, `parse_reply` reportando o campo `error` do servidor; `chatSend` no contrato IPC e UI de conversa no painel. F2 concluída.
+
+`cargo test`: 19 passed · `cargo fmt --check`: limpo · `pnpm test`: 4 passed · `pnpm build`: ok.
+
 ## Funcionalidades implementadas
 
 - Domínio de configurações com valores padrão (`always_on_top: true`, `start_minimized: false`).
@@ -48,6 +52,8 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 - Janela glifo transparente e bandeja do sistema; contrato IPC tipado no frontend com testes mockados.
 - Modelo de conversa no domínio e trait `AiProvider`, com caso de uso testável sem servidor nem rede.
 - Implementação concreta do provider via Ollama HTTP, com parsing testado isoladamente da rede.
+- Comando `chat_send` com conversa em memória no `AppState`, provider trocável por trait e erros traduzidos para a UI.
+- Campo de conversa no painel do frontend, com contrato IPC testado com `invoke` mockado.
 - Documentação de processo e decisão de stack.
 
 ## Problemas encontrados e soluções
@@ -63,13 +69,21 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 - **`error 4551` do Smart App Control:** política do Windows bloqueou build scripts gerados pelo Cargo. Foi transitório — Smart App Control continua ligado, histórico de proteção vazio, nenhuma configuração de segurança alterada. Se recorrir após `cargo clean`, reavaliar antes de mexer nas configurações.
 - **`expected , or }` no `package.json`:** faltava vírgula após o script `test`; isso impediu o `pnpm add -D vitest`. Corrigido.
 - **`pnpm add -D vitest` executado em `src-tauri`:** criou `package.json`, `pnpm-lock.yaml` e `node_modules` espúrios lá. Removidos; o Vitest correto está na raiz do projeto.
+- **`let` em escopo de módulo em `lib.rs`:** `let model` / `let provider` foram escritos fora de `run()`; Rust não permite `let` global. Movidos para dentro de `.setup()`, antes do `app.manage`.
+- **`chatSend is not defined` no Vitest e no `tsc`:** faltou incluir `chatSend` no import de `ipc.test.ts`. Corrigido.
+- **E0063 em `commands/settings.rs`:** o helper `app_state` construía `AppState` só com `store`; com os campos novos, passou a preencher provider (fake) e conversa. Lição: mudar a struct de estado quebra todos os construtores, inclusive os de teste.
+- **`unused import: Message` em `chat.rs`:** usado só nos testes. Movido para dentro de `mod tests`.
+- **`cargo fmt --check` com diferenças:** formatador aplicado; voltou a ficar limpo.
 
 ## Débitos técnicos
 
 - O botão "Abrir painel" troca só o layout via CSS; redimensionar a janela de verdade exige `getCurrentWindow().setSize()` e permissão de capability.
 - Identidade visual do glifo e animações ficam para F6; hoje a UI ainda é funcional e simples.
-- Se o Ollama responder `{"error":"..."}` com HTTP 200, o parser devolve `Decode`; tratar esse campo explicitamente na F2.3.
-- Resposta ainda não é transmitida em streaming: o provider usa `stream: false`.
+- Conversa vive só em memória: some ao reiniciar e cresce sem limite de contexto.
+- Erro de provider aparece na UI como linha do assistente; diferenciar visualmente depois.
+- Modelo vem de `IA_MODEL` com fallback `llama3.2`; ainda não há seletor na UI.
+- Resposta ainda não é transmitida em streaming: o provider usa `stream: false` (próxima fatia).
+- Smoke com Ollama real pendente: `ollama` não está instalado nesta máquina e a porta 11434 não escuta.
 - ADR de licença e definição do nome definitivo pendentes.
 
 ## Rotina de publicação no LinkedIn
@@ -81,4 +95,6 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 
 ## Próximas tarefas
 
-1. **F2 — fatia 3:** comando IPC `chat_send`, estado da conversa no `AppState`, erros traduzidos para a UI e streaming da resposta.
+1. **F2 — fatia 4 (streaming):** trocar `stream: false` por stream de eventos via canal Tauri; contrato do IPC muda de `Promise<string>` para evento + fim.
+2. **Smoke com Ollama:** instalar Ollama, baixar um modelo, definir `IA_MODEL` e testar `chat_send` de verdade.
+3. Persistência e limite do histórico de conversa.
