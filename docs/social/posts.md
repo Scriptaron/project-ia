@@ -77,3 +77,17 @@ Teve também um aviso do Windows: o Smart App Control bloqueou um build script r
 Agora são 10 testes Rust e 3 testes de frontend passando. Próxima fase: conversa com provider local.
 
 Quando um erro de compilação aparece, vocês costumam ler a primeira linha ou o `help:` do compilador?
+
+## 2026-12-17 — F2 fatia 1: domínio da conversa
+
+Comecei a fase de conversa pelo lugar menos empolgante e mais importante: o domínio.
+
+Criei `Message` (quem falou e o quê), `Conversation` (a sequência) e a trait `AiProvider`, que recebe o histórico e devolve uma resposta. O caso de uso `send_message` acrescenta a fala do usuário, chama o provider e acrescenta a resposta — e nada disso sabe se um dia será Ollama, Claude ou um objeto falso de teste.
+
+Escrevi dois testes antes da implementação. Um verifica que as duas mensagens entram na ordem certa. O outro verifica que, se o provider falha, a mensagem do usuário fica no histórico mas não entra uma resposta inventada. Parece detalhe pequeno, mas é o tipo de decisão que evita histórico mentiroso depois.
+
+Para testar código assíncrono precisei de Tokio só como dependência de desenvolvimento — o runtime do app é o Tauri. Gosto dessa separação: ferramenta de teste não vira peso no produto.
+
+Agora são 12 testes Rust passando. Ainda não há nenhuma chamada de rede: a próxima fatia implementa o provider Ollama e aí entra HTTP.
+
+Vocês escrevem os testes de erro antes ou depois do caminho feliz?

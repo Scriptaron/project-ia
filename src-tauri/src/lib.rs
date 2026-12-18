@@ -3,6 +3,7 @@ use tauri::Manager;
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 
+pub mod application;
 pub mod commands;
 pub mod domain;
 pub mod infra;

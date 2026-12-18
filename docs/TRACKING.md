@@ -31,6 +31,10 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 
 `cargo test`: 10 passed · `pnpm test`: 3 passed · `pnpm build`: ok.
 
+- **F2 — fatia 1 (domínio da conversa):** `Role`, `Message`, `Conversation`, `ProviderError`, trait `AiProvider` com `async-trait`, caso de uso `send_message` e testes com `FakeProvider` / `FailingProvider` (runtime Tokio apenas nos testes).
+
+`cargo test`: 12 passed · `cargo fmt --check`: limpo.
+
 ## Funcionalidades implementadas
 
 - Domínio de configurações com valores padrão (`always_on_top: true`, `start_minimized: false`).
@@ -38,6 +42,7 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 - Comandos IPC tipados com lógica pura testável por trás; erros do domínio traduzidos para mensagens legíveis na fronteira.
 - Logs com redação de chaves `sk-` e tokens `Bearer` antes da gravação em disco.
 - Janela glifo transparente e bandeja do sistema; contrato IPC tipado no frontend com testes mockados.
+- Modelo de conversa no domínio e trait `AiProvider`, com caso de uso testável sem servidor nem rede.
 - Documentação de processo e decisão de stack.
 
 ## Problemas encontrados e soluções
@@ -69,4 +74,5 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 
 ## Próximas tarefas
 
-1. **F2 — conversa com provider local:** trait `AiProvider` no domínio, implementação via Ollama/llama.cpp HTTP e `FakeProvider` nos testes; streaming de resposta para a UI.
+1. **F2 — fatia 2 (provider Ollama):** implementação de `AiProvider` via HTTP (`POST /api/chat`), com testes de parsing da resposta e tratamento de erro de rede.
+2. **F2 — fatia 3:** comando IPC de chat, estado da conversa e streaming da resposta para a UI.
