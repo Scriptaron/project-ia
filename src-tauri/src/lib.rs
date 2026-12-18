@@ -71,6 +71,7 @@ pub fn run() {
             commands::ping::ping,
             commands::chat::chat_send,
             commands::settings::settings_get,
+            commands::chat::chat_send_stream,
             commands::settings::settings_set
         ])
         .run(tauri::generate_context!())

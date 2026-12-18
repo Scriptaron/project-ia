@@ -1,4 +1,13 @@
-import { invoke } from "@tauri-apps/api/core";
+import { Channel, invoke } from "@tauri-apps/api/core";
+
+export function chatSendStream(
+  text: string,
+  onToken: (token: string) => void,
+): Promise<string> {
+  const channel = new Channel<string>();
+  channel.onmessage = onToken;
+  return invoke<string>("chat_send_stream", { text, onEvent: channel });
+}
 
 export interface Settings {
   always_on_top: boolean;

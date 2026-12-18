@@ -45,6 +45,10 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 
 **Smoke real (F2 validada):** Ollama instalado, `OLLAMA_MODELS = D:\Ollama\models` (usuário), modelo `qwen2.5:0.5b` baixado (397 MB, blobs no D e nada no C), servidor na porta 11434. `api/chat` chamado com o mesmo payload do provider e resposta exibida na UI.
 
+- **F2 — fatia 4 (streaming):** `AiProvider::ask_stream` com implementação padrão que reusa `ask` (ponte de compatibilidade), override no `OllamaProvider` lendo NDJSON via `Response::chunk()` e `parse_stream_line` puro; caso de uso `send_message_stream`, comando `chat_send_stream` com `tauri::ipc::Channel<String>` e UI preenchendo a linha token a token. NDJSON validado com `stream: true` contra o Ollama real.
+
+`cargo test`: 25 passed · `cargo fmt --check`: limpo · `pnpm test`: 5 passed · `pnpm build`: ok.
+
 ## Funcionalidades implementadas
 
 - Domínio de configurações com valores padrão (`always_on_top: true`, `start_minimized: false`).
@@ -57,6 +61,7 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 - Comando `chat_send` com conversa em memória no `AppState`, provider trocável por trait e erros traduzidos para a UI.
 - Campo de conversa no painel do frontend, com contrato IPC testado com `invoke` mockado.
 - Smoke real do provider local: modelo baixado no D e conversa funcionando na interface.
+- Streaming de resposta via `Channel` do Tauri, com callback de domínio desacoplado do framework.
 - Documentação de processo e decisão de stack.
 
 ## Problemas encontrados e soluções
@@ -77,6 +82,11 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 - **E0063 em `commands/settings.rs`:** o helper `app_state` construía `AppState` só com `store`; com os campos novos, passou a preencher provider (fake) e conversa. Lição: mudar a struct de estado quebra todos os construtores, inclusive os de teste.
 - **`unused import: Message` em `chat.rs`:** usado só nos testes. Movido para dentro de `mod tests`.
 - **`cargo fmt --check` com diferenças:** formatador aplicado; voltou a ficar limpo.
+- **E0195/E0597 no `ask_stream`:** `dyn FnMut(&str)` com `async_trait` gera lifetimes de empréstimo inconsistentes entre trait e impl; `reply` e `token` não viviam o suficiente. Corrigido trocando o callback para `FnMut(String)` por valor. Decisão do mentor revisada — o desenho com `&str` estava errado.
+- **Testes de stream fora de `#[cfg(test)] mod tests`:** `ChunkedProvider` e dois testes ficaram no escopo do módulo, quebrando o build normal (`async_trait`, `FailingProvider` e `send_message_stream` "não existiam"). Movidos para dentro de `mod tests`.
+- **`send_message_stream` não importado em `chat.rs`:** E0425. Corrigido no `use` do topo.
+- **`vi.mock` duplicado e `chatSendStream` não importado** em `ipc.test.ts`; o mock de `invoke` assumia um segundo argumento sempre presente. Corrigido com mock único e `args?.onEvent?.`.
+- **`useState` trocado por `useRef` em `App.tsx`:** `useRef` não dispara re-renderização; os valores da UI voltaram para `useState`, e `useRef` ficou só no contador de ids. `ChatLine` ganhou `id` para a linha provisória ser preenchida sem reciclagem do React.
 
 ## Débitos técnicos
 
@@ -85,7 +95,9 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 - Conversa vive só em memória: some ao reiniciar e cresce sem limite de contexto.
 - Erro de provider aparece na UI como linha do assistente; diferenciar visualmente depois.
 - Modelo vem de `IA_MODEL` com fallback `llama3.2`; ainda não há seletor na UI.
-- Resposta ainda não é transmitida em streaming: o provider usa `stream: false` (próxima fatia).
+- Se o provider falha no meio do stream, a UI pode mostrar tokens parciais junto com a linha de erro; o histórico em Rust fica correto, a tela não.
+- `chat_send` (resposta inteira) foi mantido como caminho alternativo; decidir se fica ou sai.
+- Smoke da UI com streaming ainda pendente (NDJSON da API já validado).
 - ADR de licença e definição do nome definitivo pendentes.
 
 ## Rotina de publicação no LinkedIn
@@ -97,6 +109,6 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 
 ## Próximas tarefas
 
-1. **F2 — fatia 4 (streaming):** trocar `stream: false` por stream de eventos via canal Tauri; contrato do IPC muda de `Promise<string>` para evento + fim.
+1. **Smoke da UI com streaming:** rodar `pnpm tauri dev` com `IA_MODEL` definido e conferir a resposta surgindo token a token.
 2. Persistência e limite do histórico de conversa.
 3. Desafogar o C: mover `src-tauri/target` (17,81 GB) para o D via `CARGO_TARGET_DIR` e remover o antigo após validar. Recompila tudo e pode disparar o `error 4551` do Smart App Control.

@@ -121,3 +121,19 @@ Agora são 19 testes Rust e 4 de frontend passando. Na sequência fiz o smoke de
 Streaming fica para a próxima fatia porque muda o contrato do IPC.
 
 Quando vocês mudam uma struct de estado compartilhado, vocês rodam os testes antes ou depois de caçar todos os construtores?
+
+## 2026-18-12 — F2 fatia 4: streaming token a token
+
+A resposta agora aparece surgindo na tela, em vez de chegar inteira de uma vez.
+
+Usei o `Channel` do Tauri em vez de eventos globais: ele é escopado à chamada, entrega em ordem e é tipado. A Promise do `invoke` continua resolvendo no fim (ou rejeitando com erro); o canal só carrega os pedaços. Nada de `listen`/`unlisten` no React, nada de listener sobrando entre chamadas.
+
+No provider, `stream: true` muda o formato da resposta: o Ollama devolve NDJSON, uma linha JSON por token. Separei o parsing por linha numa função pura com quatro testes, e a leitura HTTP usa `Response::chunk()` — sem nova dependência. O buffer existe porque um chunk pode cortar uma linha no meio; só processo linhas completas.
+
+Para não quebrar os fakes, dei à trait `AiProvider` um `ask_stream` padrão que chama `ask` e devolve a resposta inteira como um token. Só o `OllamaProvider` faz override. Foi a decisão que evitou mexer em quatro implementações de teste.
+
+A verificação encontrou uma falha minha no desenho: `dyn FnMut(&str)` com `async_trait` gera lifetimes de empréstimo que não casam entre trait e impl. Troquei o callback para receber `String` por valor e o problema desapareceu. Também apareceram testes escritos fora do módulo de testes e um `useState` trocado por `useRef` — `useRef` não redesenha a interface, então os valores voltaram para estado.
+
+Agora são 25 testes Rust e 5 de frontend passando. Validei o NDJSON com `stream: true` contra o Ollama real; falta só ver a resposta aparecendo na janela.
+
+Vocês preferem streaming com eventos globais ou com canais por chamada?

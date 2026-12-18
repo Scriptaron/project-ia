@@ -30,6 +30,34 @@ struct ChatResponse {
     error: Option<String>,
 }
 
+#[derive(Deserialize)]
+struct StreamMessage {
+    content: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct StreamChunk {
+    message: Option<StreamMessage>,
+    error: Option<String>,
+}
+
+pub fn parse_stream_line(line: &str) -> Result<Option<String>, ProviderError> {
+    if line.is_empty() {
+        return Ok(None);
+    }
+    let parsed: StreamChunk =
+        serde_json::from_str(line).map_err(|e| ProviderError::Decode(e.to_string()))?;
+
+    if let Some(error) = parsed.error {
+        return Err(ProviderError::Decode(error));
+    }
+
+    Ok(parsed
+        .message
+        .and_then(|m| m.content)
+        .filter(|content| !content.is_empty()))
+}
+
 pub fn parse_reply(body: &str) -> Result<String, ProviderError> {
     let parsed: ChatResponse =
         serde_json::from_str(body).map_err(|e| ProviderError::Decode(e.to_string()))?;
@@ -102,6 +130,49 @@ impl AiProvider for OllamaProvider {
 
         parse_reply(&text)
     }
+    async fn ask_stream(
+        &self,
+        messages: &[Message],
+        on_token: &mut (dyn FnMut(String) + Send),
+    ) -> Result<(), ProviderError> {
+        let body = ChatRequest {
+            model: &self.model,
+            messages: messages
+                .iter()
+                .map(|m| RequestMessage {
+                    role: role_name(&m.role),
+                    content: &m.content,
+                })
+                .collect(),
+            stream: true,
+        };
+
+        let mut response = self
+            .client
+            .post(&self.endpoint)
+            .json(&body)
+            .send()
+            .await
+            .map_err(|e| ProviderError::Network(e.to_string()))?
+            .error_for_status()
+            .map_err(|e| ProviderError::Network(e.to_string()))?;
+
+        let mut buffer = String::new();
+        while let Some(chunk) = response
+            .chunk()
+            .await
+            .map_err(|e| ProviderError::Network(e.to_string()))?
+        {
+            buffer.push_str(&String::from_utf8_lossy(&chunk));
+            while let Some(pos) = buffer.find('\n') {
+                let line: String = buffer.drain(..=pos).collect();
+                if let Some(token) = parse_stream_line(line.trim())? {
+                    on_token(token);
+                }
+            }
+        }
+        Ok(())
+    }
 }
 
 #[cfg(test)]
@@ -134,6 +205,35 @@ mod tests {
         let body = r#"{"message":{"role":"assistant"},"done":true}"#;
         assert!(matches!(
             parse_reply(body).unwrap_err(),
+            ProviderError::Decode(_)
+        ));
+    }
+
+    #[test]
+    fn parse_stream_line_extracts_token() {
+        let line = r#"{"message":{"role":"assistant","content":"Olá"},"done":false}"#;
+        assert_eq!(parse_stream_line(line).unwrap(), Some("Olá".into()));
+    }
+
+    #[test]
+    fn parse_stream_line_ignores_final_empty_chunk() {
+        let line = r#"{"message":{"role":"assistant","content":""},"done":true}"#;
+        assert_eq!(parse_stream_line(line).unwrap(), None);
+    }
+
+    #[test]
+    fn parse_stream_line_reports_server_error() {
+        let line = r#"{"error":"model not found"}"#;
+        assert!(matches!(
+            parse_stream_line(line).unwrap_err(),
+            ProviderError::Decode(msg) if msg == "model not found"
+        ));
+    }
+
+    #[test]
+    fn parse_stream_line_rejects_malformed_line() {
+        assert!(matches!(
+            parse_stream_line("{").unwrap_err(),
             ProviderError::Decode(_)
         ));
     }

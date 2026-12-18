@@ -1,7 +1,8 @@
-use crate::application::conversation::send_message;
+use crate::application::conversation::{send_message, send_message_stream};
 use crate::domain::conversation::Conversation;
 use crate::domain::provider::{AiProvider, ProviderError};
 use crate::state::AppState;
+use tauri::ipc::Channel;
 
 fn describe(error: ProviderError) -> String {
     match error {
@@ -24,6 +25,25 @@ pub async fn chat_send_impl(
 pub async fn chat_send(state: tauri::State<'_, AppState>, text: String) -> Result<String, String> {
     let mut conversation = state.conversation.lock().await;
     chat_send_impl(state.provider.as_ref(), &mut conversation, &text).await
+}
+
+#[tauri::command]
+pub async fn chat_send_stream(
+    state: tauri::State<'_, AppState>,
+    text: String,
+    on_event: Channel<String>,
+) -> Result<String, String> {
+    let mut conversation = state.conversation.lock().await;
+    send_message_stream(
+        state.provider.as_ref(),
+        &mut conversation,
+        &text,
+        &mut |token| {
+            let _ = on_event.send(token);
+        },
+    )
+    .await
+    .map_err(describe)
 }
 
 #[cfg(test)]

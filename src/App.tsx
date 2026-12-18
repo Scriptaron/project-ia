@@ -1,9 +1,9 @@
-import { useState } from "react";
-import { chatSend, ping } from "./lib/ipc";
+import { useRef, useState } from "react";
+import { chatSendStream, ping } from "./lib/ipc";
 import "./App.css";
 
 type Mode = "glyph" | "panel";
-type ChatLine = { role: "user" | "assistant"; text: string };
+type ChatLine = { id: number; role: "user" | "assistant"; text: string };
 
 function App() {
   const [status, setStatus] = useState("");
@@ -11,6 +11,7 @@ function App() {
   const [draft, setDraft] = useState("");
   const [lines, setLines] = useState<ChatLine[]>([]);
   const [busy, setBusy] = useState(false);
+  const nextId = useRef(0);
 
   async function connect() {
     setStatus(await ping());
@@ -21,12 +22,27 @@ function App() {
     if (!text || busy) return;
     setDraft("");
     setBusy(true);
-    setLines((prev) => [...prev, { role: "user", text }]);
+    const userId = nextId.current++;
+    const replyId = nextId.current++;
+    setLines((prev) => [
+      ...prev,
+      { id: userId, role: "user", text },
+      { id: replyId, role: "assistant", text: "" },
+    ]);
     try {
-      const reply = await chatSend(text);
-      setLines((prev) => [...prev, { role: "assistant", text: reply }]);
+      await chatSendStream(text, (token) => {
+        setLines((prev) =>
+          prev.map((line) =>
+            line.id === replyId ? { ...line, text: line.text + token } : line
+          )
+        );
+      });
     } catch (error) {
-      setLines((prev) => [...prev, { role: "assistant", text: String(error) }]);
+      setLines((prev) =>
+        prev.map((line) =>
+          line.id === replyId ? { ...line, text: `Erro: ${String(error)}` } : line
+        )
+      );
     } finally {
       setBusy(false);
     }
@@ -44,8 +60,8 @@ function App() {
       {mode === "panel" && (
         <section className="chat">
           <div className="log">
-            {lines.map((line, i) => (
-              <p key={i} className={line.role}>{line.text}</p>
+            {lines.map((line) => (
+              <p key={line.id} className={line.role}>{line.text}</p>
             ))}
           </div>
           <div className="composer">

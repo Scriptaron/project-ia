@@ -1,9 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
+vi.mock("@tauri-apps/api/core", () => ({
+  invoke: vi.fn(),
+  Channel: class {
+    onmessage: ((token: string) => void) | null = null;
+  },
+}));
 
 import { invoke } from "@tauri-apps/api/core";
-import { chatSend, ping, settingsGet, settingsSet } from "./ipc";
+import { chatSend, chatSendStream, ping, settingsGet, settingsSet } from "./ipc";
 
 const mockedInvoke = vi.mocked(invoke);
 
@@ -33,5 +38,22 @@ describe("ipc", () => {
     const settings = { always_on_top: true, start_minimized: false };
     await settingsSet(settings);
     expect(mockedInvoke).toHaveBeenCalledWith("settings_set", { settings });
+  });
+
+  it("chatSendStream streams tokens and resolves to full text", async () => {
+    mockedInvoke.mockImplementation(async (_cmd: string, args?: any) => {
+      args?.onEvent?.onmessage("ol");
+      args?.onEvent?.onmessage("á");
+      return "olá";
+    });
+    const tokens: string[] = [];
+
+    await expect(chatSendStream("oi", (t) => tokens.push(t))).resolves.toBe("olá");
+
+    expect(tokens).toEqual(["ol", "á"]);
+    expect(mockedInvoke).toHaveBeenCalledWith(
+      "chat_send_stream",
+      expect.objectContaining({ text: "oi" })
+    );
   });
 });
