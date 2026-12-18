@@ -27,8 +27,9 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 - **F1 — Task 2 (persistência):** `rusqlite` com `bundled`, `SqliteSettings` implementando `SettingsStore`, tabela `settings`, testes de round-trip, first-run e JSON corrompido.
 - **F1 — Task 3 (IPC):** `AppState` com `Arc<dyn SettingsStore>`, funções puras `settings_get_impl` / `settings_set_impl`, comandos `ping`, `settings_get` e `settings_set`, estado registrado via `.manage()` em `app_data_dir`.
 - **F1 — Task 4 (logs):** `redact` com regex para `sk-...` e `Bearer ...`, `log` escrevendo em `app_data_dir/logs/ia.log` e aplicando a redação antes de gravar; chamada de startup registrada no `.setup()`.
+- **F1 — Task 5 (janela e frontend):** janela transparente/always-on-top/sem decoração, bandeja nativa com Abrir/Sair, feature `tray-icon`, `src/lib/ipc.ts` com `ping/settingsGet/settingsSet` e 3 testes Vitest com `invoke` mockado. F1 concluída.
 
-`cargo test`: 10 passed, 0 failed.
+`cargo test`: 10 passed · `pnpm test`: 3 passed · `pnpm build`: ok.
 
 ## Funcionalidades implementadas
 
@@ -36,6 +37,7 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 - Persistência SQLite de `Settings` com `rusqlite`, incluindo primeiro acesso com valores padrão e erro de JSON corrompido mapeado para `StoreError::Decode`.
 - Comandos IPC tipados com lógica pura testável por trás; erros do domínio traduzidos para mensagens legíveis na fronteira.
 - Logs com redação de chaves `sk-` e tokens `Bearer` antes da gravação em disco.
+- Janela glifo transparente e bandeja do sistema; contrato IPC tipado no frontend com testes mockados.
 - Documentação de processo e decisão de stack.
 
 ## Problemas encontrados e soluções
@@ -45,13 +47,18 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 - **Erro E0599 esperado:** o teste chamou `Settings::default()` antes do `impl Default`. Isso foi o FAIL deliberado do TDD; resolvido com a implementação.
 - **`warning: function temp_db is never used`:** helper de teste compilado no build normal. Corrigido movendo-o para dentro de `mod tests`, com os imports de tempo também no módulo e sem `#[test]` nele.
 - **5 erros em `lib.rs` (E0422/E0433/E0599):** `AppState`, `Arc`, `SqliteSettings`, `path()` e `manage()` não encontrados. Causa: imports faltando. Corrigido com `use std::sync::Arc;`, `use tauri::Manager;`, `use crate::state::AppState;` e `use crate::infra::sqlite_settings::SqliteSettings;`. Lição: métodos de trait (`path`, `manage`) só existem quando o trait está no escopo.
-- **Botão `Greet` quebrado no frontend:** ao remover o comando `greet` do core, o `App.tsx` do scaffold continuava chamando `invoke("greet")`. Corrigido trocando por `invoke("ping")`; `pnpm build` passou. Lição: teste de Rust não pega contrato de frontend — precisa de teste/smoke no front (entrará na Task 5).
+- **Botão `Greet` quebrado no frontend:** ao remover o comando `greet` do core, o `App.tsx` do scaffold continuava chamando `invoke("greet")`. Corrigido trocando por `invoke("ping")`; `pnpm build` passou. Lição: teste de Rust não pega contrato de frontend — precisa de teste/smoke no front.
+- **`unresolved import tauri::tray`:** módulo `tray` está atrás da feature `tray-icon`. Corrigido habilitando a feature no `Cargo.toml`.
+- **Indentation da corrente do tray:** corrigida com `cargo fmt`; `cargo fmt --check` agora passa sem diferenças.
+- **`error 4551` do Smart App Control:** política do Windows bloqueou build scripts gerados pelo Cargo. Foi transitório — Smart App Control continua ligado, histórico de proteção vazio, nenhuma configuração de segurança alterada. Se recorrir após `cargo clean`, reavaliar antes de mexer nas configurações.
+- **`expected , or }` no `package.json`:** faltava vírgula após o script `test`; isso impediu o `pnpm add -D vitest`. Corrigido.
+- **`pnpm add -D vitest` executado em `src-tauri`:** criou `package.json`, `pnpm-lock.yaml` e `node_modules` espúrios lá. Removidos; o Vitest correto está na raiz do projeto.
 
 ## Débitos técnicos
 
-- Janela ainda na configuração padrão (800×600); transparência e always-on-top na Task 5.
+- O botão "Abrir painel" troca só o layout via CSS; redimensionar a janela de verdade exige `getCurrentWindow().setSize()` e permissão de capability.
+- Identidade visual do glifo e animações ficam para F6; hoje a UI ainda é funcional e simples.
 - ADR de licença e definição do nome definitivo pendentes.
-- Sem testes de frontend ainda (Vitest entra na Task 5).
 
 ## Rotina de publicação no LinkedIn
 
@@ -62,5 +69,4 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 
 ## Próximas tarefas
 
-1. **Task 5 — janela, bandeja e frontend de teste:** `tauri.conf.json` com janela transparente e always-on-top, tray nativo, `src/lib/ipc.ts` com `ping/get/set`, testes Vitest com IPC mockado e smoke manual.
-2. F2 — conversa com provider local.
+1. **F2 — conversa com provider local:** trait `AiProvider` no domínio, implementação via Ollama/llama.cpp HTTP e `FakeProvider` nos testes; streaming de resposta para a UI.

@@ -63,3 +63,17 @@ Duas regex resolvem o caso grande, mas não são garantia — é redução de ri
 Agora são 10 testes passando. Próximo passo: janela transparente, bandeja e os primeiros testes de frontend.
 
 Vocês redigem segredos antes de logar ou confiam que ninguém vai logar o que não deve?
+
+## 2026-12-17 — Task 5: janela, bandeja e ponte completa (F1 concluída)
+
+F1 fechada. O I.A agora abre numa janela pequena, transparente e sempre no topo, com ícone na bandeja para Abrir e Sair. A ponte React ↔ Rust está completa: `ping`, leitura e escrita de configuração.
+
+No frontend, escrevi `src/lib/ipc.ts` com três funções tipadas e os testes antes da implementação, mockando `invoke`. É o mesmo desenho de sempre: contrato primeiro, framework depois. quando o `pnpm test` mostrou 3 testes passando, o resto foi só ligar os botões.
+
+O dia teve dois erros que valem registrar. O primeiro foi o módulo `tray` do Tauri "não existir" — na verdade existia, mas escondido atrás da feature `tray-icon`. O segundo foi uma vírgula faltando no `package.json`, que impediu a instalação do Vitest e gerou um erro de parse em outro arquivo. Esses dois mostram como mensagens de erro apontam para o sintoma, não sempre para a causa.
+
+Teve também um aviso do Windows: o Smart App Control bloqueou um build script recém-gerado pelo Cargo. O histórico de proteção estava vazio e não havia detecção de malware — era política, não infecção. O build voltou a funcionar sem eu desativar nada. Segurança intacta.
+
+Agora são 10 testes Rust e 3 testes de frontend passando. Próxima fase: conversa com provider local.
+
+Quando um erro de compilação aparece, vocês costumam ler a primeira linha ou o `help:` do compilador?

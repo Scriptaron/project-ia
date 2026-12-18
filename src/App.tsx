@@ -1,36 +1,25 @@
 import { useState } from "react";
-import reactLogo from "./assets/react.svg";
-import { invoke } from "@tauri-apps/api/core";
+import { ping } from "./lib/ipc";
 import "./App.css";
 
-function App() {
-  const [pingMsg, setPingMsg] = useState("");
+type Mode = "glyph" | "panel";
 
-  async function pingNow() {
-    setPingMsg(await invoke("ping"));
+function App() {
+  const [status, setStatus] = useState("");
+  const [mode, setMode] = useState<Mode>("glyph");
+
+  async function connect() {
+    setStatus(await ping());
   }
 
   return (
-    <main className="container">
-      <h1>Welcome to Tauri + React</h1>
-
-      <div className="row">
-        <a href="https://vite.dev" target="_blank">
-          <img src="/vite.svg" className="logo vite" alt="Vite logo" />
-        </a>
-        <a href="https://tauri.app" target="_blank">
-          <img src="/tauri.svg" className="logo tauri" alt="Tauri logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <p>Click on the Tauri, Vite, and React logos to learn more.</p>
-
-      <div className="row">
-        <button type="button" onClick={pingNow}>Ping</button>
-      </div>
-      <p>{pingMsg}</p>
+    <main className={`container ${mode}`}>
+      <h1>I.A</h1>
+      <button type="button" onClick={connect}>Conectar</button>
+      <p>{status === "pong" ? "conectado" : status}</p>
+      <button type="button" onClick={() => setMode(mode === "glyph" ? "panel" : "glyph")}>
+        {mode === "glyph" ? "Abrir painel" : "Recolher"}
+      </button>
     </main>
   );
 }
