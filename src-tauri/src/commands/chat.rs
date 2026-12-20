@@ -8,6 +8,7 @@ fn describe(error: ProviderError) -> String {
     match error {
         ProviderError::Network(msg) => format!("Sem conexão com o modelo local: {}", msg),
         ProviderError::Decode(msg) => format!("Resposta inesperada do modelo: {}", msg),
+        ProviderError::Server(msg) => format!("Erro do modelo local: {}", msg),
     }
 }
 
@@ -105,5 +106,14 @@ mod tests {
     fn decode_error_becomes_readable_text() {
         let error = describe(ProviderError::Decode("model not found".into()));
         assert!(error.contains("model not found"));
+    }
+
+    #[test]
+    fn server_error_becomes_readable_text() {
+        let error = describe(ProviderError::Server(
+            "HTTP 404: model 'llama3.2' not found".into(),
+        ));
+        assert!(error.contains("Erro do modelo local"));
+        assert!(error.contains("llama3.2"));
     }
 }

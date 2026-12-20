@@ -31,6 +31,28 @@ struct ChatResponse {
 }
 
 #[derive(Deserialize)]
+struct ErrorEnvelope {
+    error: Option<String>,
+}
+
+fn http_error(status: u16, body: &str) -> ProviderError {
+    let detail = serde_json::from_str::<ErrorEnvelope>(body)
+        .ok()
+        .and_then(|parsed| parsed.error)
+        .unwrap_or_else(|| body.trim().to_string());
+    ProviderError::Server(format!("HTTP {}: {}", status, detail))
+}
+
+async fn ensure_success(response: reqwest::Response) -> Result<reqwest::Response, ProviderError> {
+    if response.status().is_success() {
+        return Ok(response);
+    }
+    let status = response.status().as_u16();
+    let body = response.text().await.unwrap_or_default();
+    Err(http_error(status, &body))
+}
+
+#[derive(Deserialize)]
 struct StreamMessage {
     content: Option<String>,
 }
@@ -119,9 +141,8 @@ impl AiProvider for OllamaProvider {
             .json(&body)
             .send()
             .await
-            .map_err(|e| ProviderError::Network(e.to_string()))?
-            .error_for_status()
             .map_err(|e| ProviderError::Network(e.to_string()))?;
+        let response = ensure_success(response).await?;
 
         let text = response
             .text()
@@ -147,15 +168,14 @@ impl AiProvider for OllamaProvider {
             stream: true,
         };
 
-        let mut response = self
+        let response = self
             .client
             .post(&self.endpoint)
             .json(&body)
             .send()
             .await
-            .map_err(|e| ProviderError::Network(e.to_string()))?
-            .error_for_status()
             .map_err(|e| ProviderError::Network(e.to_string()))?;
+        let mut response = ensure_success(response).await?;
 
         let mut buffer = String::new();
         while let Some(chunk) = response
@@ -178,6 +198,24 @@ impl AiProvider for OllamaProvider {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn http_404_with_model_error_becomes_server_error() {
+        let error = http_error(404, r#"{"error":"model 'llama3.2' not found"}"#);
+        assert!(matches!(
+            error,
+            ProviderError::Server(msg) if msg == "HTTP 404: model 'llama3.2' not found"
+        ));
+    }
+
+    #[test]
+    fn http_error_without_json_uses_raw_body() {
+        let error = http_error(500, "interna quebrou");
+        assert!(matches!(
+            error,
+            ProviderError::Server(msg) if msg == "HTTP 500: interna quebrou"
+        ));
+    }
 
     #[test]
     fn parse_reply_reports_server_error() {

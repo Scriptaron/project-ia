@@ -5,6 +5,7 @@ use async_trait::async_trait;
 pub enum ProviderError {
     Network(String),
     Decode(String),
+    Server(String),
 }
 
 #[async_trait]

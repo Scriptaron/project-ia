@@ -53,6 +53,10 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 
 `pnpm test`: 5 passed · `pnpm build`: exit 0.
 
+- **Erro honesto do provider:** `ProviderError::Server(String)` captura o corpo de respostas HTTP não-2xx (ex.: `{"error":"model 'llama3.2' not found"}`) e `describe` mostra "Erro do modelo local: HTTP 404: ...". Antes `.error_for_status()` descartava o corpo e tudo virava "Sem conexão". Teste do 404 escrito antes da implementação.
+
+`cargo test`: 28 passed · `cargo fmt --check`: limpo.
+
 ## Funcionalidades implementadas
 
 - Domínio de configurações com valores padrão (`always_on_top: true`, `start_minimized: false`).
@@ -94,6 +98,7 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 - **`useState` trocado por `useRef` em `App.tsx`:** `useRef` não dispara re-renderização; os valores da UI voltaram para `useState`, e `useRef` ficou só no contador de ids. `ChatLine` ganhou `id` para a linha provisória ser preenchida sem reciclagem do React.
 - **`.panel { width: 560px }` em janela de 220 px:** o conteúdo transbordava e o navegador desenhava scrollbar horizontal, com texto cortado. Corrigido usando `width: 100%` no contêiner. Lição: CSS de painel precisa respeitar o tamanho da janela do Tauri.
 - **Licença do CapriCore atualizada:** o README atual diz código GPL-3.0-only, com arte/vozes em termos separados — a informação antiga de PolyForm estava desatualizada. Clean-room continua sendo a nossa escolha.
+- **404 em `/api/chat` diagnosticado como nome de modelo errado:** `IA_MODEL` é por terminal; sem ele, o fallback `llama3.2` era enviado e só `qwen2.5:0.5b` está instalado. Ollama responde 404 com `{"error":"model ... not found"}`. Evidência: `ollama list`, `/api/tags`, curl com `llama3.2` → 404 e com `qwen2.5:0.5b` → 200. A mensagem "Sem conexão" estava errada — o servidor respondia. Corrigida a tradução do erro; a causa (fallback) continua como dívida.
 
 ## Débitos técnicos
 
@@ -101,7 +106,7 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 - Identidade visual de verdade (arte própria, animações, expressões) fica para F6; hoje o mark é só CSS.
 - Conversa vive só em memória: some ao reiniciar e cresce sem limite de contexto.
 - Erro de provider aparece na UI como linha do assistente; diferenciar visualmente depois.
-- Modelo vem de `IA_MODEL` com fallback `llama3.2`; ainda não há seletor na UI.
+- Modelo vem de `IA_MODEL` com fallback `llama3.2` — uma armadilha: se a variável não estiver definida, o app pede um modelo que pode não existir e o Ollama responde 404. Ainda não há seletor na UI nem persistência da escolha.
 - Se o provider falha no meio do stream, a UI pode mostrar tokens parciais junto com a linha de erro; o histórico em Rust fica correto, a tela não.
 - `chat_send` (resposta inteira) foi mantido como caminho alternativo; decidir se fica ou sai.
 - Smoke da UI com streaming ainda pendente (NDJSON da API já validado).

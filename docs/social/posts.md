@@ -151,3 +151,17 @@ A causa do texto cortado não era a fonte: era um `.panel { width: 560px }` dent
 Não mexi em comando, IPC, domínio nem no Ollama. Continua 25 testes Rust e 5 de frontend passando. Agora dá para postar sem envergonhar.
 
 Vocês também evitam paleta violeta em projeto de IA, ou isso já é moda que passou?
+
+## 2026-20-12 — O erro que dizia "sem conexão" mas não era
+
+Apareceu um `404 Not Found` no `/api/chat` e a interface dizia "Sem conexão com o modelo local". Resolvi investigar em vez de mudar o timeout.
+
+Primeiro, quem estava na porta: `ollama.exe serve`, versão 0.40.24. Depois as rotas: `/api/tags` respondia 200, `POST /api/chat` com `qwen2.5:0.5b` respondia 200, inclusive com streaming. Ou seja, servidor e rota estavam saudáveis.
+
+A diferença estava no pedido. `IA_MODEL` é uma variável por terminal; em uma sessão nova ela não existia, então o app usou o fallback que eu mesmo havia escrito: `llama3.2`. Esse modelo não está instalado — só o `qwen2.5:0.5b`. Um curl com `model: llama3.2` reproduziu exatamente o 404 com o corpo `{"error":"model 'llama3.2' not found"}`.
+
+O pior do erro não era o 404: era a mensagem. O `.error_for_status()` jogava fora o corpo da resposta e minha tradução transformava tudo em `Network`, então um erro de modelo parecia erro de rede. Escrevi o teste do 404 primeiro, vi ele falhar, e só então implementei: nova variante `Server(String)`, leitura do corpo e uma mensagem que diz `Erro do modelo local: HTTP 404: model 'llama3.2' not found`.
+
+Agora são 28 testes Rust passando. A causa em si — o fallback chutar um modelo — ficou registrada como dívida: persistir a escolha é uma mudança maior, em `Settings`, SQLite e IPC.
+
+Quantas vezes vocês já perderam tempo porque a mensagem de erro apontava para a camada errada?
