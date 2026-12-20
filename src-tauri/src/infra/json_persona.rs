@@ -1,0 +1,93 @@
+use crate::domain::persona::{Persona, PersonaStore};
+use crate::domain::settings::StoreError;
+use std::io::ErrorKind;
+use std::path::PathBuf;
+
+pub struct JsonPersonaStore {
+    path: PathBuf,
+}
+
+impl JsonPersonaStore {
+    pub fn new(path: PathBuf) -> Self {
+        Self { path }
+    }
+}
+
+impl PersonaStore for JsonPersonaStore {
+    fn load(&self) -> Result<Persona, StoreError> {
+        match std::fs::read_to_string(&self.path) {
+            Ok(text) => serde_json::from_str(&text).map_err(|e| StoreError::Decode(e.to_string())),
+            Err(error) if error.kind() == ErrorKind::NotFound => {
+                let persona = Persona::default();
+                self.save(&persona)?;
+                Ok(persona)
+            }
+            Err(error) => Err(StoreError::Io(error.to_string())),
+        }
+    }
+
+    fn save(&self, persona: &Persona) -> Result<(), StoreError> {
+        if let Some(parent) = self.path.parent() {
+            std::fs::create_dir_all(parent).map_err(|e| StoreError::Io(e.to_string()))?;
+        }
+        let text =
+            serde_json::to_string_pretty(persona).map_err(|e| StoreError::Decode(e.to_string()))?;
+        std::fs::write(&self.path, text).map_err(|e| StoreError::Io(e.to_string()))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    fn temp_path(name: &str) -> PathBuf {
+        let nanos = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        std::env::temp_dir().join(format!(
+            "ia-persona-{}-{}-{}.json",
+            name,
+            std::process::id(),
+            nanos
+        ))
+    }
+
+    #[test]
+    fn missing_manifest_uses_default() {
+        let path = temp_path("missing");
+        let store = JsonPersonaStore::new(path.clone());
+
+        let loaded = store.load().unwrap();
+
+        assert_eq!(loaded, Persona::default());
+        assert!(path.exists());
+    }
+
+    #[test]
+    fn invalid_manifest_returns_decode_error() {
+        let path = temp_path("invalid");
+        std::fs::write(&path, "{").unwrap();
+        let store = JsonPersonaStore::new(path);
+
+        assert!(matches!(store.load().unwrap_err(), StoreError::Decode(_)));
+    }
+
+    #[test]
+    fn roundtrip_saves_manifest() {
+        let path = temp_path("roundtrip");
+        let store = JsonPersonaStore::new(path);
+        let wanted = Persona {
+            id: "privado".into(),
+            name: "Voz Local".into(),
+            greeting: "Oi.".into(),
+            tone: "seco".into(),
+            instructions: "Responda curto.".into(),
+        };
+
+        store.save(&wanted).unwrap();
+
+        assert_eq!(store.load().unwrap(), wanted);
+    }
+}
