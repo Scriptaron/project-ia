@@ -111,6 +111,7 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 - **`.panel { width: 560px }` em janela de 220 px:** o conteúdo transbordava e o navegador desenhava scrollbar horizontal, com texto cortado. Corrigido usando `width: 100%` no contêiner. Lição: CSS de painel precisa respeitar o tamanho da janela do Tauri.
 - **Licença do CapriCore atualizada:** o README atual diz código GPL-3.0-only, com arte/vozes em termos separados — a informação antiga de PolyForm estava desatualizada. Clean-room continua sendo a nossa escolha.
 - **Banco legado sem campo `model`:** o JSON salvo só tinha `always_on_top` e `start_minimized`; adicionar o campo sem `#[serde(default)]` faria o `load()` devolver `Decode`. Corrigido com default no campo e teste de linha legada.
+- **Tentativa de mover o `target` para o D cancelada pelo autor:** robocopy interrompido no meio; os 2,74 GB já movidos foram devolvidos via robocopy reverso, `.cargo/config.toml` removido e `src-tauri/target` voltou a 18,06 GB no C. `cargo test` 33 passed após a restauração. Decisão: manter o `target` no C por enquanto.
 - **404 em `/api/chat` diagnosticado como nome de modelo errado:** `IA_MODEL` é por terminal; sem ele, o fallback `llama3.2` era enviado e só `qwen2.5:0.5b` está instalado. Ollama responde 404 com `{"error":"model ... not found"}`. Evidência: `ollama list`, `/api/tags`, curl com `llama3.2` → 404 e com `qwen2.5:0.5b` → 200. A mensagem "Sem conexão" estava errada — o servidor respondia. Corrigida a tradução do erro; a causa (fallback) continua como dívida.
 
 ## Débitos técnicos
@@ -135,5 +136,5 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 
 1. **F6 — identidade visual e presença:** arte própria, personagem na mesa, bolha ancorada nele e estados animados. É a task que falta para o projeto parecer um companion, não um painel de chat.
 2. Persistência e limite do histórico de conversa.
-3. Desafogar o C: mover `src-tauri/target` (17,81 GB) para o D via `CARGO_TARGET_DIR` e remover o antigo após validar. Recompila tudo e pode disparar o `error 4551` do Smart App Control.
-4. Botão "conectar": remover ou virar status do modelo local.
+3. Botão "conectar": remover ou virar status do modelo local.
+4. Desafogar o C (suspenso por decisão do autor): mover `src-tauri/target` (18,06 GB) para o D. Tentativa cancelada e revertida com sucesso; retomar só se você pedir.
