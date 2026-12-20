@@ -57,7 +57,11 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 
 `cargo test`: 28 passed · `cargo fmt --check`: limpo.
 
-**Smoke da UI com streaming (validado em 2026-12-20):** app aberto via `pnpm tauri dev` com `IA_MODEL=qwen2.5:0.5b`; mensagem enviada no painel e resposta observada surgindo por partes, não de uma vez. `ping`/botão "conectar" respondendo. O botão "abrir painel" não muda nada visível — dívida conhecida (janela fixa em 220×260).
+**Smoke da UI com streaming (validado em 2026-12-20):** app aberto via `pnpm tauri dev` com `IA_MODEL=qwen2.5:0.5b`; mensagem enviada no painel e resposta observada surgindo por partes, não de uma vez. `ping`/botão "conectar" respondendo.
+
+- **Painel redimensionável:** `src/lib/window.ts` com `resizeFor("glyph" | "panel")` (220×260 ↔ 420×520) e dois testes Vitest; capability `core:window:allow-set-size` adicionada; botão "abrir painel"/"recolher" passou a chamar `setSize()`. Smoke: janela mudou de tamanho na interface (confirmado visualmente).
+
+`pnpm test`: 7 passed · `pnpm build`: exit 0.
 
 ## Funcionalidades implementadas
 
@@ -73,6 +77,7 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 - Smoke real do provider local: modelo baixado no D e conversa funcionando na interface.
 - Streaming de resposta via `Channel` do Tauri, com callback de domínio desacoplado do framework.
 - Interface com identidade própria: bolha flutuante, mark geométrico e paleta tinta/cobre/salva.
+- Botão "abrir painel" redimensiona a janela de verdade via `setSize()`.
 - Documentação de processo e decisão de stack.
 
 ## Problemas encontrados e soluções
@@ -104,7 +109,6 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 
 ## Débitos técnicos
 
-- O botão "Abrir painel" troca só o layout via CSS; redimensionar a janela de verdade exige `getCurrentWindow().setSize()` e permissão de capability.
 - Identidade visual de verdade (arte própria, animações, expressões) fica para F6; hoje o mark é só CSS.
 - Conversa vive só em memória: some ao reiniciar e cresce sem limite de contexto.
 - Erro de provider aparece na UI como linha do assistente; diferenciar visualmente depois.
@@ -123,6 +127,5 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 ## Próximas tarefas
 
 1. **Persistir a escolha do modelo:** acabar com o fallback `llama3.2` — salvar o modelo em `Settings`/SQLite e expor no IPC, para um terminal novo não quebrar.
-2. **"Abrir painel" de verdade:** redimensionar a janela via `getCurrentWindow().setSize()` + capability, em vez de só trocar classe CSS.
-3. Persistência e limite do histórico de conversa.
-4. Desafogar o C: mover `src-tauri/target` (17,81 GB) para o D via `CARGO_TARGET_DIR` e remover o antigo após validar. Recompila tudo e pode disparar o `error 4551` do Smart App Control.
+2. Persistência e limite do histórico de conversa.
+3. Desafogar o C: mover `src-tauri/target` (17,81 GB) para o D via `CARGO_TARGET_DIR` e remover o antigo após validar. Recompila tudo e pode disparar o `error 4551` do Smart App Control.

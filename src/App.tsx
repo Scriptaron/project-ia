@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { chatSendStream, ping } from "./lib/ipc";
+import { resizeFor } from "./lib/window";
 import "./App.css";
 
 type Mode = "glyph" | "panel";
@@ -16,6 +17,12 @@ function App() {
 
   async function connect() {
     setStatus(await ping());
+  }
+
+  function toggleMode() {
+    const next: Mode = mode === "glyph" ? "panel" : "glyph";
+    setMode(next);
+    void resizeFor(next);
   }
 
   async function send() {
@@ -91,7 +98,7 @@ function App() {
         <button
           type="button"
           className="ghost"
-          onClick={() => setMode(mode === "glyph" ? "panel" : "glyph")}
+          onClick={toggleMode}
         >
           {mode === "glyph" ? "abrir painel" : "recolher"}
         </button>

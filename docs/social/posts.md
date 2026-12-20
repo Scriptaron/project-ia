@@ -175,3 +175,15 @@ O botão "abrir painel" ainda não muda nada visível — a janela está fixa em
 Pequena correção de expectativa: validar o JSON da API não é o mesmo que ver a resposta na tela. As duas coisas precisam ser conferidas.
 
 Vocês confiam mais em teste automatizado ou no smoke com os olhos?
+
+## 2026-20-12 — "Abrir painel" agora abre painel de verdade
+
+O botão mudava uma classe CSS e a janela continuava com 220×260. Agora ele chama `setSize()` do Tauri e a janela cresce para 420×520; "recolher" volta ao tamanho de glifo.
+
+Escrevi os dois testes antes da função: um verificando o tamanho do painel, outro o do glifo. Vi falharem porque o módulo não existia, implementei `resizeFor`, e depois vi passarem. A capability `core:window:allow-set-size` não vem no `core:default` — precisou ser adicionada explicitamente ao `capabilities/default.json`.
+
+A verificação aqui foi mista, como quase sempre: teste automatizado prova o contrato, smoke com os olhos prova que a janela realmente muda. Os dois juntos.
+
+Agora são 7 testes de frontend e 28 de Rust passando. Próximo: parar de depender de `IA_MODEL` por terminal.
+
+Quando vocês mexem em janela nativa, confiam no teste unitário ou abrem a janela para ver?
