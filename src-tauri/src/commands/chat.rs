@@ -1,5 +1,6 @@
 use crate::application::conversation::{send_message, send_message_stream};
 use crate::domain::conversation::Conversation;
+use crate::domain::persona::PersonaStore;
 use crate::domain::provider::{AiProvider, ProviderError};
 use crate::state::AppState;
 use tauri::ipc::Channel;
@@ -12,20 +13,35 @@ fn describe(error: ProviderError) -> String {
     }
 }
 
+fn system_from_instructions(instructions: &str) -> Option<&str> {
+    let trimmed = instructions.trim();
+    if trimmed.is_empty() {
+        None
+    } else {
+        Some(trimmed)
+    }
+}
+
 pub async fn chat_send_impl(
     provider: &dyn AiProvider,
     conversation: &mut Conversation,
     text: &str,
+    system: Option<&str>,
 ) -> Result<String, String> {
-    send_message(provider, conversation, text)
+    send_message(provider, conversation, text, system)
         .await
         .map_err(describe)
 }
 
 #[tauri::command]
 pub async fn chat_send(state: tauri::State<'_, AppState>, text: String) -> Result<String, String> {
+    let persona = state
+        .persona
+        .load()
+        .map_err(|e| format!("Não consegui ler a persona: {:?}", e))?;
+    let system = system_from_instructions(&persona.instructions);
     let mut conversation = state.conversation.lock().await;
-    chat_send_impl(state.provider.as_ref(), &mut conversation, &text).await
+    chat_send_impl(state.provider.as_ref(), &mut conversation, &text, system).await
 }
 
 #[tauri::command]
@@ -34,11 +50,17 @@ pub async fn chat_send_stream(
     text: String,
     on_event: Channel<String>,
 ) -> Result<String, String> {
+    let persona = state
+        .persona
+        .load()
+        .map_err(|e| format!("Não consegui ler a persona: {:?}", e))?;
+    let system = system_from_instructions(&persona.instructions);
     let mut conversation = state.conversation.lock().await;
     send_message_stream(
         state.provider.as_ref(),
         &mut conversation,
         &text,
+        system,
         &mut |token| {
             let _ = on_event.send(token);
         },
@@ -79,7 +101,7 @@ mod tests {
         let provider = FakeProvider { reply: "oi".into() };
         let mut conversation = Conversation::default();
 
-        let reply = chat_send_impl(&provider, &mut conversation, "olá")
+        let reply = chat_send_impl(&provider, &mut conversation, "olá", None)
             .await
             .unwrap();
 
@@ -94,12 +116,18 @@ mod tests {
     async fn chat_translates_provider_error() {
         let mut conversation = Conversation::default();
 
-        let error = chat_send_impl(&FailingProvider, &mut conversation, "olá")
+        let error = chat_send_impl(&FailingProvider, &mut conversation, "olá", None)
             .await
             .unwrap_err();
 
         assert!(error.contains("Sem conexão"));
         assert_eq!(conversation.messages().len(), 1);
+    }
+
+    #[test]
+    fn blank_instructions_send_no_system_message() {
+        assert_eq!(system_from_instructions("   "), None);
+        assert_eq!(system_from_instructions(" regra "), Some("regra"));
     }
 
     #[test]

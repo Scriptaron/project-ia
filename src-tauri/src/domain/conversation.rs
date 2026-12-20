@@ -1,5 +1,6 @@
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Role {
+    System,
     User,
     Assistant,
 }
@@ -11,6 +12,13 @@ pub struct Message {
 }
 
 impl Message {
+    pub fn system(text: impl Into<String>) -> Self {
+        Self {
+            role: Role::System,
+            content: text.into(),
+        }
+    }
+
     pub fn user(text: impl Into<String>) -> Self {
         Self {
             role: Role::User,
