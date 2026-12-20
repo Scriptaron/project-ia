@@ -86,6 +86,7 @@ mod tests {
         let wanted = Settings {
             always_on_top: false,
             start_minimized: true,
+            model: "qwen2.5:0.5b".into(),
         };
         let fake = Arc::new(FakeStore {
             saved: Mutex::new(wanted.clone()),
@@ -106,6 +107,7 @@ mod tests {
         let wanted = Settings {
             always_on_top: false,
             start_minimized: true,
+            model: "qwen2.5:0.5b".into(),
         };
         settings_set_impl(&state, wanted.clone()).unwrap();
 

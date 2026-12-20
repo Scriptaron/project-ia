@@ -12,6 +12,7 @@ export function chatSendStream(
 export interface Settings {
   always_on_top: boolean;
   start_minimized: boolean;
+  model: string;
 }
 
 export function ping(): Promise<string> {

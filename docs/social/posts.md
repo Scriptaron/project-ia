@@ -187,3 +187,19 @@ A verificação aqui foi mista, como quase sempre: teste automatizado prova o co
 Agora são 7 testes de frontend e 28 de Rust passando. Próximo: parar de depender de `IA_MODEL` por terminal.
 
 Quando vocês mexem em janela nativa, confiam no teste unitário ou abrem a janela para ver?
+
+## 2026-20-12 — Fim da armadilha do IA_MODEL
+
+O modelo deixou de depender de variável de terminal. Agora ele vive em `Settings`, é salvo no SQLite e pode ser trocado no painel.
+
+O detalhe chato estava no banco já existente: o JSON salvo só tinha `always_on_top` e `start_minimized`. Sem `#[serde(default)]` no campo novo, o `load()` daria erro de decode e o app quebraria na primeira leitura. Escrevi o teste da linha legada antes de implementar, junto com os testes da ordem de resolução: config salva primeiro, variável de ambiente só se o campo estiver vazio, e por fim o padrão.
+
+No smoke, troquei para `llama3.2`, reiniciei e recebi exatamente `Erro do modelo local: HTTP 404: model 'llama3.2' not found`. Voltei para `qwen2.5:0.5b`, reiniciei e a conversa voltou. Os dois lados da mesma decisão provados de uma vez.
+
+Uma limitação honesta: trocar o campo no painel não muda o provider em execução — ele é criado no startup. Por isso o campo avisa para reiniciar. Troca a quente fica para depois.
+
+Também descobri que o botão "conectar" é só um `ping()` farol do scaffold: o chat nunca dependeu dele. Virou dívida para remover ou transformar em status do modelo.
+
+Agora são 33 testes Rust e 7 de frontend passando. A próxima é a F6: a que muda a cara do projeto de painel para companheiro.
+
+Vocês guardam escolha de modelo em config ou deixam o usuário decidir toda vez que abre?

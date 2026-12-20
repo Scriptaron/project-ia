@@ -1,5 +1,5 @@
-import { useRef, useState } from "react";
-import { chatSendStream, ping } from "./lib/ipc";
+import { useEffect, useRef, useState } from "react";
+import { chatSendStream, ping, settingsGet, settingsSet, type Settings } from "./lib/ipc";
 import { resizeFor } from "./lib/window";
 import "./App.css";
 
@@ -12,8 +12,28 @@ function App() {
   const [draft, setDraft] = useState("");
   const [lines, setLines] = useState<ChatLine[]>([]);
   const [busy, setBusy] = useState(false);
+  const [settings, setSettings] = useState<Settings | null>(null);
+  const [modelDraft, setModelDraft] = useState("");
   const nextId = useRef(0);
   const connected = status === "pong";
+
+  useEffect(() => {
+    settingsGet()
+      .then((loaded) => {
+        setSettings(loaded);
+        setModelDraft(loaded.model);
+      })
+      .catch(() => {});
+  }, []);
+
+  function saveModel() {
+    const model = modelDraft.trim();
+    if (!settings || !model || model === settings.model) return;
+    const next = { ...settings, model };
+    void settingsSet(next)
+      .then(() => setSettings(next))
+      .catch(() => {});
+  }
 
   async function connect() {
     setStatus(await ping());
@@ -65,6 +85,19 @@ function App() {
           {connected ? "PRESENTE" : "AGUARDANDO"}
         </span>
       </header>
+
+      {mode === "panel" && (
+        <div className="model-row" title="Reinicie o app para aplicar">
+          <span>modelo</span>
+          <input
+            value={modelDraft}
+            onChange={(e) => setModelDraft(e.target.value)}
+            onBlur={saveModel}
+            onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+            placeholder="modelo local"
+          />
+        </div>
+      )}
 
       <section className="bubble" aria-label="conversa">
         <div className="log">

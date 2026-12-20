@@ -28,14 +28,22 @@ describe("ipc", () => {
   });
 
   it("settingsGet returns parsed settings", async () => {
-    const settings = { always_on_top: false, start_minimized: true };
+    const settings = {
+      always_on_top: false,
+      start_minimized: true,
+      model: "qwen2.5:0.5b",
+    };
     mockedInvoke.mockResolvedValue(settings);
     await expect(settingsGet()).resolves.toEqual(settings);
     expect(mockedInvoke).toHaveBeenCalledWith("settings_get");
   });
 
   it("settingsSet forwards payload", async () => {
-    const settings = { always_on_top: true, start_minimized: false };
+    const settings = {
+      always_on_top: true,
+      start_minimized: false,
+      model: "llama3.2",
+    };
     await settingsSet(settings);
     expect(mockedInvoke).toHaveBeenCalledWith("settings_set", { settings });
   });

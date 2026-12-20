@@ -98,6 +98,30 @@ input {
   font-size: 7px;
 }
 
+.model-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 9px;
+  color: var(--muted);
+}
+
+.model-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 2px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  outline: 0;
+  background: none;
+  color: var(--paper);
+  font-size: 9.5px;
+}
+
+.model-row input:focus {
+  border-bottom-color: var(--copper);
+}
+
 .bubble {
   position: relative;
   flex: 1;

@@ -72,9 +72,25 @@ mod tests {
         let wanted = Settings {
             always_on_top: false,
             start_minimized: true,
+            model: "qwen2.5:0.5b".into(),
         };
         store.save(&wanted).unwrap();
         assert_eq!(store.load().unwrap(), wanted);
+    }
+
+    #[test]
+    fn legacy_row_without_model_loads_with_empty_model() {
+        let path = temp_db("legacy");
+        let store = SqliteSettings::new(path.clone()).unwrap();
+        let conn = rusqlite::Connection::open(&path).unwrap();
+        conn.execute(
+            "INSERT INTO settings(key, value) VALUES ('app', '{\"always_on_top\":true,\"start_minimized\":false}')",
+            [],
+        )
+        .unwrap();
+
+        let settings = store.load().unwrap();
+        assert_eq!(settings.model, "");
     }
 
     #[test]

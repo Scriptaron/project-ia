@@ -10,6 +10,7 @@ pub mod infra;
 pub mod state;
 
 use crate::domain::conversation::Conversation;
+use crate::domain::settings::{SettingsStore, resolve_model};
 use crate::infra::ollama::OllamaProvider;
 use crate::infra::sqlite_settings::SqliteSettings;
 use crate::state::AppState;
@@ -58,7 +59,19 @@ pub fn run() {
                 .build(app)?;
             let store = SqliteSettings::new(dir.join("settings.db"))
                 .expect("não consegui abrir o banco de configurações");
-            let model = std::env::var("IA_MODEL").unwrap_or_else(|_| "llama3.2".into());
+            let settings = store.load().unwrap_or_default();
+            let model = resolve_model(&settings, std::env::var("IA_MODEL").ok().as_deref());
+            if settings.model != model {
+                let mut updated = settings;
+                updated.model = model.clone();
+                if let Err(error) = store.save(&updated) {
+                    crate::infra::log::log(
+                        &dir.join("logs"),
+                        "settings",
+                        &format!("falha ao salvar modelo: {:?}", error),
+                    );
+                }
+            }
             let provider = OllamaProvider::new(model);
             app.manage(AppState {
                 store: Arc::new(store),

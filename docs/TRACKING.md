@@ -63,6 +63,10 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 
 `pnpm test`: 7 passed · `pnpm build`: exit 0.
 
+- **Modelo persistido:** `Settings.model` com `#[serde(default)]` (linhas antigas continuam legíveis), `resolve_model()` puro testado (config salva > `IA_MODEL` > padrão `qwen2.5:0.5b`), startup salva o valor resolvido e campo no painel grava via `settingsSet`. Smoke: trocar para `llama3.2` + reiniciar exibiu o erro honesto 404; voltar para `qwen2.5:0.5b` + reiniciar respondeu normalmente.
+
+`cargo test`: 33 passed · `pnpm test`: 7 passed · `pnpm build`: exit 0.
+
 ## Funcionalidades implementadas
 
 - Domínio de configurações com valores padrão (`always_on_top: true`, `start_minimized: false`).
@@ -78,6 +82,7 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 - Streaming de resposta via `Channel` do Tauri, com callback de domínio desacoplado do framework.
 - Interface com identidade própria: bolha flutuante, mark geométrico e paleta tinta/cobre/salva.
 - Botão "abrir painel" redimensiona a janela de verdade via `setSize()`.
+- Modelo escolhido persistido em SQLite e editável no painel, sem depender de `IA_MODEL`.
 - Documentação de processo e decisão de stack.
 
 ## Problemas encontrados e soluções
@@ -105,6 +110,7 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 - **`useState` trocado por `useRef` em `App.tsx`:** `useRef` não dispara re-renderização; os valores da UI voltaram para `useState`, e `useRef` ficou só no contador de ids. `ChatLine` ganhou `id` para a linha provisória ser preenchida sem reciclagem do React.
 - **`.panel { width: 560px }` em janela de 220 px:** o conteúdo transbordava e o navegador desenhava scrollbar horizontal, com texto cortado. Corrigido usando `width: 100%` no contêiner. Lição: CSS de painel precisa respeitar o tamanho da janela do Tauri.
 - **Licença do CapriCore atualizada:** o README atual diz código GPL-3.0-only, com arte/vozes em termos separados — a informação antiga de PolyForm estava desatualizada. Clean-room continua sendo a nossa escolha.
+- **Banco legado sem campo `model`:** o JSON salvo só tinha `always_on_top` e `start_minimized`; adicionar o campo sem `#[serde(default)]` faria o `load()` devolver `Decode`. Corrigido com default no campo e teste de linha legada.
 - **404 em `/api/chat` diagnosticado como nome de modelo errado:** `IA_MODEL` é por terminal; sem ele, o fallback `llama3.2` era enviado e só `qwen2.5:0.5b` está instalado. Ollama responde 404 com `{"error":"model ... not found"}`. Evidência: `ollama list`, `/api/tags`, curl com `llama3.2` → 404 e com `qwen2.5:0.5b` → 200. A mensagem "Sem conexão" estava errada — o servidor respondia. Corrigida a tradução do erro; a causa (fallback) continua como dívida.
 
 ## Débitos técnicos
@@ -112,7 +118,8 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 - Identidade visual de verdade (arte própria, animações, expressões) fica para F6; hoje o mark é só CSS.
 - Conversa vive só em memória: some ao reiniciar e cresce sem limite de contexto.
 - Erro de provider aparece na UI como linha do assistente; diferenciar visualmente depois.
-- Modelo vem de `IA_MODEL` com fallback `llama3.2` — uma armadilha: se a variável não estiver definida, o app pede um modelo que pode não existir e o Ollama responde 404. Ainda não há seletor na UI nem persistência da escolha.
+- Trocar o modelo no painel só vale após reiniciar: o provider é criado no startup. Implementar troca a quente depois.
+- Botão "conectar" é só o `ping()` do scaffold: o chat não depende dele. Remover ou transformar em status do modelo local.
 - Se o provider falha no meio do stream, a UI pode mostrar tokens parciais junto com a linha de erro; o histórico em Rust fica correto, a tela não.
 - `chat_send` (resposta inteira) foi mantido como caminho alternativo; decidir se fica ou sai.
 - ADR de licença e definição do nome definitivo pendentes.
@@ -126,6 +133,7 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 
 ## Próximas tarefas
 
-1. **Persistir a escolha do modelo:** acabar com o fallback `llama3.2` — salvar o modelo em `Settings`/SQLite e expor no IPC, para um terminal novo não quebrar.
+1. **F6 — identidade visual e presença:** arte própria, personagem na mesa, bolha ancorada nele e estados animados. É a task que falta para o projeto parecer um companion, não um painel de chat.
 2. Persistência e limite do histórico de conversa.
 3. Desafogar o C: mover `src-tauri/target` (17,81 GB) para o D via `CARGO_TARGET_DIR` e remover o antigo após validar. Recompila tudo e pode disparar o `error 4551` do Smart App Control.
+4. Botão "conectar": remover ou virar status do modelo local.
