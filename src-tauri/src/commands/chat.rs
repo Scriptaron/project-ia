@@ -1,6 +1,5 @@
 use crate::application::conversation::{send_message, send_message_stream};
 use crate::domain::conversation::Conversation;
-use crate::domain::persona::PersonaStore;
 use crate::domain::provider::{AiProvider, ProviderError};
 use crate::state::AppState;
 use tauri::ipc::Channel;
