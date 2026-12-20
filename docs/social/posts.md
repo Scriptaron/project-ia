@@ -165,3 +165,13 @@ O pior do erro não era o 404: era a mensagem. O `.error_for_status()` jogava fo
 Agora são 28 testes Rust passando. A causa em si — o fallback chutar um modelo — ficou registrada como dívida: persistir a escolha é uma mudança maior, em `Settings`, SQLite e IPC.
 
 Quantas vezes vocês já perderam tempo porque a mensagem de erro apontava para a camada errada?
+
+## 2026-20-12 — Desdobramento: streaming conferido na janela
+
+Depois de arrumar a mensagem do erro, voltei ao teste que faltava: abrir o app com o modelo certo e mandar uma mensagem. A resposta apareceu surgindo por partes, token a token, em vez de chegar inteira. O canal do Tauri cumpriu o papel que eu queria: a Promise só resolve no fim, e os pedaços vão chegando pelo caminho.
+
+O botão "abrir painel" ainda não muda nada visível — a janela está fixa em 220×260 e a troca é só de classe CSS. Ficou registrado como próxima task, junto com a persistência do modelo escolhido, que hoje depende de variável de terminal.
+
+Pequena correção de expectativa: validar o JSON da API não é o mesmo que ver a resposta na tela. As duas coisas precisam ser conferidas.
+
+Vocês confiam mais em teste automatizado ou no smoke com os olhos?

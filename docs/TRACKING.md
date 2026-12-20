@@ -57,6 +57,8 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 
 `cargo test`: 28 passed · `cargo fmt --check`: limpo.
 
+**Smoke da UI com streaming (validado em 2026-12-20):** app aberto via `pnpm tauri dev` com `IA_MODEL=qwen2.5:0.5b`; mensagem enviada no painel e resposta observada surgindo por partes, não de uma vez. `ping`/botão "conectar" respondendo. O botão "abrir painel" não muda nada visível — dívida conhecida (janela fixa em 220×260).
+
 ## Funcionalidades implementadas
 
 - Domínio de configurações com valores padrão (`always_on_top: true`, `start_minimized: false`).
@@ -109,7 +111,6 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 - Modelo vem de `IA_MODEL` com fallback `llama3.2` — uma armadilha: se a variável não estiver definida, o app pede um modelo que pode não existir e o Ollama responde 404. Ainda não há seletor na UI nem persistência da escolha.
 - Se o provider falha no meio do stream, a UI pode mostrar tokens parciais junto com a linha de erro; o histórico em Rust fica correto, a tela não.
 - `chat_send` (resposta inteira) foi mantido como caminho alternativo; decidir se fica ou sai.
-- Smoke da UI com streaming ainda pendente (NDJSON da API já validado).
 - ADR de licença e definição do nome definitivo pendentes.
 
 ## Rotina de publicação no LinkedIn
@@ -121,6 +122,7 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 
 ## Próximas tarefas
 
-1. **Smoke da UI com streaming:** rodar `pnpm tauri dev` com `IA_MODEL` definido e conferir a resposta surgindo token a token.
-2. Persistência e limite do histórico de conversa.
-3. Desafogar o C: mover `src-tauri/target` (17,81 GB) para o D via `CARGO_TARGET_DIR` e remover o antigo após validar. Recompila tudo e pode disparar o `error 4551` do Smart App Control.
+1. **Persistir a escolha do modelo:** acabar com o fallback `llama3.2` — salvar o modelo em `Settings`/SQLite e expor no IPC, para um terminal novo não quebrar.
+2. **"Abrir painel" de verdade:** redimensionar a janela via `getCurrentWindow().setSize()` + capability, em vez de só trocar classe CSS.
+3. Persistência e limite do histórico de conversa.
+4. Desafogar o C: mover `src-tauri/target` (17,81 GB) para o D via `CARGO_TARGET_DIR` e remover o antigo após validar. Recompila tudo e pode disparar o `error 4551` do Smart App Control.
