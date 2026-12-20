@@ -1,71 +1,72 @@
-# F6 — Identidade visual e presença (design curto)
+# F6 — Terminal falante com personalidade (design curto)
 
 **Data:** 2026-12-20
-**Status:** proposto — aguardando aprovação do autor
+**Status:** proposto (revisado após conversa com o autor) — aguardando aprovação
 
 ## Intenção
 
-Hoje o I.A é uma janela de chat bem-acabada com um mark de CSS. O projeto proposto é um **companion que vive na mesa**: o personagem é o centro, a fala flutua ligada a ele, e a interface desaparece. É a diferença entre "abrir um app" e " alguém estar ali".
+O projeto tem duas inspirações: o **CapriCore**, que mostrou que um companheiro pode viver na mesa, e o **HandUnit**, que mostrou uma ideia diferente e igualmente atraente — um *terminal* que conversa com você e, no futuro, mexe no computador. O autor também gosta de personas como Glitchtrap e Monika, e quer poder "colocar a personalidade" no assistente.
 
-O objetivo da F6 é fechar essa diferença com **arte e comportamento próprios**, sem reutilizar personagem, sprite, animação, voz, nome ou personalidade do CapriCore. A semelhança buscada é de **composição e sensação**, não de cópia.
+A F6 deve entregar essa presença: não um painel de chat comum, mas um **terminal que responde com personalidade**, com identidade visual própria. A semelhança com as inspirações é de ideia e composição — não de arte, voz, nome ou falas copiadas.
 
 ## Metas
 
-- Um corpo/presença original na janela transparente, com identidade visual própria.
-- Bolha de fala ancorada nesse corpo (o ponteiro aponta para alguém).
-- Três estados visuais ligados ao que o app já faz: repouso, falando (durante o streaming), escutando (campo em foco).
-- Continuar local-first: nada de rede, telemetria ou assets de terceiros.
+- Interface em forma de terminal: saída de texto, prompt com cursor, monoespaçado, respostas chegando token a token.
+- Persona trocável por **manifesto de dados** (nome, tom, saudação, instruções) — nunca código executável.
+- Três estados visuais ligados ao que o app já faz: repouso, escutando (campo em foco), falando (streaming).
+- Espaço para testes privados com imagens de referência, **fora do repositório público**.
 
 ## Não-metas
 
-- Voz, fala, reconhecimento de música, ações no PC, Discord/Spotify, Quest, pontos.
-- Personas executáveis, allowlist, permissões de ferramentas.
+- Voz, reconhecimento de fala, reação a música, Discord/Spotify, Quest, pontos.
+- Ações no computador (isso é uma fase futura separada, F7, com allowlist e confirmação).
+- Personas que possam se autoautorizar, alterar limites ou ganhar permissões sozinhas.
 - Celular nativo.
-- Copiar ou "refazer" o sprite do Capri, nem aproximar-se da paleta/personagem dele.
+- Copiar sprites, vozes, falas ou nomes do CapriCore, FNAF, DDLC ou qualquer obra de terceiro.
 
-## Anti-metas (o que tornaria isso um fracasso)
+## Anti-metas
 
-- Parecer um gerador de UI genérico: violeta, glow neon, blur de SaaS, emoji.
-- Um retângulo de chat com um ícone decorativo colado — isso é o que já temos, não é presença.
-- Arte que o autor não queira manter.
+- Visual de "IA genérica": violeta, glow neon, blur de SaaS, emoji.
+- Um retângulo de chat com ícone decorativo — isso é o que já existe hoje.
+- Publicar arte de terceiros no repositório público.
 
 ## Restrições
 
-- Stack atual: Tauri 2 + Rust + React/TypeScript. Uma janela webview transparente, `alwaysOnTop`, sem decoração, tray nativo.
-- Clean-room: qualquer arte precisa ser criada para este projeto, com direitos claros. O README atual do CapriCore diz código GPL-3.0-only e arte/vozes em termos separados — não vamos usar nada disso.
-- A cena padrão é **I.A solto no desktop** (cena B). Empoleirar-se em janelas continua sendo capacidade opcional da persona, não comportamento base.
-- Nenhuma dependência nova sem necessidade; SVG/CSS são suficientes para o primeiro protótipo.
+- Tauri 2 + Rust + React/TypeScript; uma janela transparente, `alwaysOnTop`, sem decoração; tray nativo.
+- Repositório público: `https://github.com/Scriptaron/project-ia`. Qualquer asset commitado precisa ser autoral ou licenciado para redistribuição.
+- Personas são dados; o motor não muda quando a persona muda.
+- A cena padrão continua sendo I.A solto na mesa; empoleirar em janelas é capacidade opcional futura.
+- Placeholders de terceiros ficam em pasta **local e ignorada pelo git**; nenhum código da F6 depende deles.
 
 ## Abordagens consideradas
 
 | Abordagem | Trade-off |
 |---|---|
-| **A — glifo vetorial animado (SVG/CSS)** | Sem assets externos, leve, fácil de animar e versionar. Menos "personagem" do que um sprite desenhado, mas suficiente para provar presença. **Recomendada para o MVP.** |
-| B — sprite sheet desenhado pelo autor | Mais personalidade e expressividade; exige arte feita por você e um formato de quadros/estados. Boa evolução depois do protótipo. |
-| C — arte gerada por modelo de imagem | Rápido, mas tende ao visual genérico que estamos evitando e tem direitos ambíguos. **Descartada** salvo pedido explícito seu. |
+| **A — terminal autoral (monoespaçado + prompt + mark)** | Leve, sem direitos de terceiros, combina com o streaming já pronto. Não tem um "personagem" desenhado, mas tem presença e voz próprias. **Recomendada.** |
+| B — sprite original desenhado pelo autor | Mais personalidade; exige arte feita por você e quadros para os estados. Boa evolução depois do terminal. |
+| C — imagens de terceiros commitadas | Rápido de testar, mas coloca IP alheio no repo público. **Rejeitada** — os placeholders ficam apenas locais. |
 
 ## Desenho proposto (decisões do mentor, corregíveis)
 
-1. **Forma:** um pequeno corpo geométrico flutuante — um losango com um núcleo luminoso contido, ecoando o mark atual. Não é humanoide, não lembra o Capri.
-2. **Paleta:** a já escolhida — tinta quente, osso, cobre e verde salva. O cobre é o acento do núcleo; o salva marca presença.
-3. **Composição:** janela sem caixa; o corpo fica na borda inferior; a bolha de fala fica acima, com o ponteiro apontando para o corpo; controles mínimos abaixo.
-4. **Estados:**
-   - repouso: leve "respiração" (escala/opacidade sutil);
-   - falando: núcleo pulsa enquanto os tokens chegam via `Channel`;
-   - escutando: o campo em foco contrai levemente o anel.
-5. **Ligação:** os estados vêm de sinais que o app já tem (`busy`/streaming e foco do input). Nenhum novo comando IPC é necessário para o protótipo.
-6. **Nome:** manter I.A provisório nesta fatia. Nome definitivo continua como ADR separado.
+1. **Composição:** janela sem caixa; área de saída com o texto do assistente aparecendo como saída de terminal; linha de prompt com cursor; controles mínimos.
+2. **Paleta:** tinta quente, osso, cobre, verde salva — a já aprovada. O cobre marca o cursor e o acento da persona; o salva indica presença.
+3. **Presença:** um `mark` original e pequeno — um colchete/cursor estilizado, não um rosto. A "personalidade" vem do manifesto e do jeito de responder, não de uma imagem copiada.
+4. **Estados:** repouso (cursor piscando devagar), escutando (campo em foco, cursor mais rápido), falando (token chegando na saída). Derivados de sinais que já existem (`busy`/streaming e foco do input).
+5. **Persona manifesto:** arquivo de dados com `id`, `name`, `greeting`, `tone`, `instructions`. Exemplo enviado no repo é **original** (I.A). Personas inspiradas em personagens de terceiros ficam na pasta local ignorada, para uso pessoal.
+6. **Placeholders privados:** pasta `local-assets/` (a ser ignorada no `.gitignore`) onde o autor pode colocar imagens de referência para testar. Nada do código as carrega nesta fatia.
+7. **Nome:** manter I.A provisório; nome definitivo segue como ADR separado.
 
 ## O que fica para o autor decidir
 
-- Quem cria a arte do protótipo: eu ajudo com SVG/vetor original, ou você desenha e eu integro.
-- Se a forma geométrica proposta serve, ou se você quer outro conceito (sem referência direta ao Capri).
+- Se o terminal autoral com `mark` de cursor é a presença que você quer, ou se prefere que eu desenhe um símbolo diferente.
+- Qual persona original usamos como exemplo no repo (o I.A padrão serve por enquanto?).
 
 ## Próximos passos após aprovação
 
-1. F6.1 — protótipo vetorial do corpo e dos três estados, integrado à janela.
-2. F6.2 — bolha ancorada ao corpo e ajuste da composição sem caixa.
-3. F6.3 — validação visual com você (smoke na janela) e ajustes.
-4. Só depois: mover `src-tauri/target` para o D e seguir com persistência do histórico.
+1. Adicionar `local-assets/` ao `.gitignore` (junto com a alteração `.env` que é sua).
+2. F6.1 — terminal visual: saída, prompt, cursor e estados.
+3. F6.2 — manifesto de persona e carregamento a partir de dados.
+4. F6.3 — validação visual com você na janela e ajustes.
+5. Depois: mover `src-tauri/target` para o D e seguir com persistência do histórico.
 
-*Nota: a ordem "spec → mover target → F6" foi aprovada por você; este documento é o passo 1.*
+*Nota: a ordem "spec → mover target → F6" foi aprovada por você; este documento é o passo 1, revisado para o conceito de terminal.*
