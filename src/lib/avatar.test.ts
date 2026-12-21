@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { faceBottomPercent, frameFile, frameFor, mouthFile, mouthFor, previewFor } from "./avatar";
+import { faceBottomPercent, frameFile, frameFor, lastAssistantFor, mouthFile, mouthFor, previewFor } from "./avatar";
 
 describe("nextrap manifest", () => {
   it("resolves frame files from the manifest", () => {
@@ -13,6 +13,22 @@ describe("nextrap manifest", () => {
 
   it("exposes the face bottom bound for layout", () => {
     expect(faceBottomPercent()).toBe(68);
+  });
+});
+
+describe("assistant speech", () => {
+  it("uses the last assistant line, ignoring user lines", () => {
+    expect(
+      lastAssistantFor([
+        { role: "assistant", text: "Oi." },
+        { role: "user", text: "oi" },
+        { role: "assistant", text: "Olá!" },
+      ])
+    ).toBe("Olá!");
+  });
+
+  it("is empty when only the user has spoken", () => {
+    expect(lastAssistantFor([{ role: "user", text: "oi" }])).toBe("");
   });
 });
 

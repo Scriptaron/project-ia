@@ -7,7 +7,14 @@ import {
   type Persona,
   type Settings,
 } from "./lib/ipc";
-import { faceBottomPercent, frameFile, frameFor, mouthFile, mouthFor, previewFor } from "./lib/avatar";
+import {
+  faceBottomPercent,
+  frameFile,
+  frameFor,
+  lastAssistantFor,
+  mouthFile,
+  mouthFor,
+} from "./lib/avatar";
 import { terminalState } from "./lib/terminal";
 import { resizeFor } from "./lib/window";
 import frameIdle from "./assets/nextrap/v1/pose_idle.png";
@@ -43,6 +50,7 @@ function App() {
   const [busy, setBusy] = useState(false);
   const [focused, setFocused] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
   const [tokens, setTokens] = useState(0);
   const [persona, setPersona] = useState<Persona | null>(null);
   const [settings, setSettings] = useState<Settings | null>(null);
@@ -54,7 +62,9 @@ function App() {
       .then((loaded) => {
         setPersona(loaded);
         setLines((prev) =>
-          prev.length ? prev : [{ id: nextId.current++, role: "assistant", text: loaded.greeting }]
+          prev.length
+            ? prev
+            : [{ id: nextId.current++, role: "assistant", text: loaded.greeting }]
         );
       })
       .catch((error: unknown) => {
@@ -97,6 +107,7 @@ function App() {
     setDraft("");
     setBusy(true);
     setFailed(false);
+    setShowHistory(false);
     setTokens(0);
     const userId = nextId.current++;
     const replyId = nextId.current++;
@@ -127,12 +138,11 @@ function App() {
   }
 
   const state = failed ? "error" : terminalState(busy, focused);
-  const frame =
-    ASSET_FILES[frameFile(frameFor(state)) ?? ""] ?? frameIdle;
+  const frame = ASSET_FILES[frameFile(frameFor(state)) ?? ""] ?? frameIdle;
   const mouth =
     ASSET_FILES[mouthFile(mouthFor((tokens % 3) / 2)) ?? ""] ?? mouthClosed;
   const layout = { "--face-bottom": `${faceBottomPercent()}%` } as CSSProperties;
-  const preview = previewFor(lines);
+  const speech = lastAssistantFor(lines);
 
   const promptNode = (
     <div className="prompt">
@@ -144,7 +154,7 @@ function App() {
         onBlur={() => setFocused(false)}
         onKeyDown={(e) => e.key === "Enter" && send()}
         disabled={busy}
-        placeholder="fale com o I.A"
+        placeholder="fale com o Nextrap"
         aria-label="Mensagem"
       />
       <span className={`caret ${state}`} aria-hidden="true" />
@@ -170,46 +180,48 @@ function App() {
       <header className="brand">
         <span className="name">{persona?.name ?? "I.A"}</span>
         <span className={`status ${state}`}>PRESENTE</span>
+        <button
+          type="button"
+          className="ghost compact"
+          onClick={() => setShowHistory((visible) => !visible)}
+        >
+          {showHistory ? "fechar" : "conversa"}
+        </button>
       </header>
 
-      {mode === "glyph" ? (
-        <aside className="glyph-side">
-          <section className={`glyph-bubble ${state}`} data-state={state} aria-label="última fala">
-            {preview || "..."}
-          </section>
-          {promptNode}
-          <div className="controls">
-            <button type="button" className="ghost" onClick={toggleMode}>abrir painel</button>
-          </div>
-        </aside>
-      ) : (
-        <>
-          <div className="model-row" title="Reinicie o app para aplicar">
-            <span>modelo</span>
-            <input
-              value={modelDraft}
-              onChange={(e) => setModelDraft(e.target.value)}
-              onBlur={saveModel}
-              onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-              placeholder="modelo local"
-            />
-          </div>
-
-          <section className={`terminal ${state}`} data-state={state} aria-label="terminal">
-            <div className="log">
-              {lines.map((line) => (
-                <p key={line.id} className={line.role}>{line.text}</p>
-              ))}
+      {showHistory ? (
+        <section className="history" aria-label="histórico da conversa">
+          {mode === "panel" && (
+            <div className="model-row" title="Reinicie o app para aplicar">
+              <span>modelo</span>
+              <input
+                value={modelDraft}
+                onChange={(e) => setModelDraft(e.target.value)}
+                onBlur={saveModel}
+                onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+                placeholder="modelo local"
+              />
             </div>
-          </section>
-
-          {promptNode}
-
-          <div className="controls">
-            <button type="button" className="ghost" onClick={toggleMode}>recolher</button>
+          )}
+          <div className="log">
+            {lines.map((line) => (
+              <p key={line.id} className={line.role}>{line.text}</p>
+            ))}
           </div>
-        </>
+        </section>
+      ) : (
+        <section className={`bubble ${state}`} data-state={state} aria-label="fala do Nextrap">
+          {speech || "..."}
+        </section>
       )}
+
+      {promptNode}
+
+      <div className="controls">
+        <button type="button" className="ghost compact" onClick={toggleMode}>
+          {mode === "glyph" ? "abrir painel" : "recolher"}
+        </button>
+      </div>
     </main>
   );
 }

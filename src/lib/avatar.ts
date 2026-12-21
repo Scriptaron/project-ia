@@ -31,6 +31,16 @@ export function mouthFile(id: string): string | undefined {
   return manifest.mouths.find((mouth) => mouth.id === id)?.file;
 }
 
+export function lastAssistantFor(
+  lines: ReadonlyArray<{ role?: string; text: string }>
+): string {
+  const last = [...lines]
+    .reverse()
+    .find((line) => line.role === "assistant" && line.text.trim())
+    ?.text.trim();
+  return last ?? "";
+}
+
 export function previewFor(lines: ReadonlyArray<{ role?: string; text: string }>): string {
   const last = [...lines].reverse().find((line) => line.text.trim())?.text.trim() ?? "";
   return last.length > 64 ? `${last.slice(0, 61)}...` : last;
