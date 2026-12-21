@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   chatSendStream,
   personaGet,
@@ -7,7 +7,7 @@ import {
   type Persona,
   type Settings,
 } from "./lib/ipc";
-import { frameFor, mouthFor } from "./lib/avatar";
+import { faceBottomPercent, frameFile, frameFor, mouthFile, mouthFor } from "./lib/avatar";
 import { terminalState } from "./lib/terminal";
 import { resizeFor } from "./lib/window";
 import frameIdle from "./assets/nextrap/v1/pose_idle.png";
@@ -24,19 +24,16 @@ import "./App.css";
 type Mode = "glyph" | "panel";
 type ChatLine = { id: number; role: "user" | "assistant"; text: string };
 
-const FRAME_FILES: Record<string, string> = {
-  idle: frameIdle,
-  happy: frameHappy,
-  sleepy: frameSleepy,
-  thinking: frameThinking,
-  corrupted: frameCorrupted,
-  headpat: frameHeadpat,
-};
-
-const MOUTH_FILES: Record<string, string> = {
-  closed: mouthClosed,
-  mid: mouthMid,
-  open: mouthOpen,
+const ASSET_FILES: Record<string, string> = {
+  "pose_idle.png": frameIdle,
+  "pose_happy.png": frameHappy,
+  "pose_sleepy.png": frameSleepy,
+  "pose_thinking.png": frameThinking,
+  "pose_corrupted.png": frameCorrupted,
+  "pose_headpat.png": frameHeadpat,
+  "mouth-layer-0.png": mouthClosed,
+  "mouth-layer-1.png": mouthMid,
+  "mouth-layer-2.png": mouthOpen,
 };
 
 function App() {
@@ -130,11 +127,14 @@ function App() {
   }
 
   const state = failed ? "error" : terminalState(busy, focused);
-  const frame = FRAME_FILES[frameFor(state)];
-  const mouth = MOUTH_FILES[mouthFor((tokens % 3) / 2)];
+  const frame =
+    ASSET_FILES[frameFile(frameFor(state)) ?? ""] ?? frameIdle;
+  const mouth =
+    ASSET_FILES[mouthFile(mouthFor((tokens % 3) / 2)) ?? ""] ?? mouthClosed;
+  const layout = { "--face-bottom": `${faceBottomPercent()}%` } as CSSProperties;
 
   return (
-    <main className={`container ${mode}`}>
+    <main className={`container ${mode}`} style={layout}>
       <div className="nextrap" aria-hidden="true">
         <img className="pose" src={frame} alt="" />
         {state === "speaking" && <img className="mouth" src={mouth} alt="" />}

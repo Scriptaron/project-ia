@@ -1,3 +1,4 @@
+import manifest from "../assets/nextrap/v1/manifest.json";
 import type { TerminalState } from "./terminal";
 
 export type AvatarState = TerminalState | "error";
@@ -15,7 +16,22 @@ export function frameFor(state: AvatarState): string {
 }
 
 export function mouthFor(progress: number): MouthLevel {
+  if (!Number.isFinite(progress) || progress < 0) return "closed";
+  if (progress >= 1) return "open";
   if (progress < 0.34) return "closed";
   if (progress < 0.67) return "mid";
   return "open";
+}
+
+export function frameFile(id: string): string | undefined {
+  return manifest.frames.find((frame) => frame.id === id)?.file;
+}
+
+export function mouthFile(id: string): string | undefined {
+  return manifest.mouths.find((mouth) => mouth.id === id)?.file;
+}
+
+export function faceBottomPercent(): number {
+  const bounds = manifest.frames[0].bounds;
+  return Math.round((bounds.y + bounds.h) * 100);
 }

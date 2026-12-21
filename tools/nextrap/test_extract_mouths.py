@@ -33,12 +33,22 @@ class ExtractMouthsTest(unittest.TestCase):
             with Image.open(overlay_path(level)) as overlay:
                 composed = Image.alpha_composite(base_rgba, overlay.convert("RGBA"))
             with Image.open(ASSETS / f"mouth_{level}.png") as source:
+                source_rgba = source.convert("RGBA")
+                visible = source_rgba.crop(MOUTH_BOX).getchannel("A").point(
+                    lambda value: 255 if value > 0 else 0
+                )
                 diff = ImageChops.difference(
                     composed.crop(MOUTH_BOX).convert("RGB"),
-                    source.crop(MOUTH_BOX).convert("RGB"),
+                    source_rgba.crop(MOUTH_BOX).convert("RGB"),
                 )
+                diff = ImageChops.multiply(diff, Image.merge("RGB", (visible, visible, visible)))
             mean = sum(ImageStat.Stat(diff).mean) / 3
-            self.assertLess(mean, 4.0, f"overlay {level} divergiu: média {mean:.2f}")
+            self.assertLess(mean, 2.0, f"overlay {level} divergiu: média {mean:.2f}")
+            max_per_channel = ImageStat.Stat(diff).extrema
+            self.assertLessEqual(
+                max(channel[1] for channel in max_per_channel), 24,
+                f"overlay {level} tem pico alto: {max_per_channel}",
+            )
 
 
 if __name__ == "__main__":

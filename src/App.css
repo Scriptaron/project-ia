@@ -140,7 +140,7 @@ input {
 .terminal {
   position: absolute;
   z-index: 2;
-  top: 58%;
+  top: calc(var(--face-bottom, 68%) - 10%);
   bottom: 76px;
   left: 12px;
   right: 12px;
@@ -150,6 +150,24 @@ input {
   border-radius: 10px;
   background: #181512;
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+.glyph .terminal {
+  top: 60%;
+  bottom: 62px;
+  left: 8px;
+  right: 8px;
+  padding: 4px;
+}
+
+.glyph .log p {
+  font-size: 8px;
+  line-height: 1.3;
+}
+
+.glyph .prompt,
+.glyph .controls {
+  padding: 2px 4px;
 }
 
 .terminal[data-state="speaking"] {
