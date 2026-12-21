@@ -13,6 +13,8 @@ Companheiro desktop local-first, na mesma ideia do Capri Desktop, com identidade
 - Empoleirar-se em janelas é capacidade opcional da persona, não comportamento padrão.
 - Conversa livre; ações no PC, leitura de tela e reação a música ficam para fases futuras.
 - Personas serão manifestos de dados, nunca código executável; allowlist global pertence ao usuário.
+- **Persona visual decidida em 2026-12-20:** Nextrap, personagem original do autor (arte gerada por ele, 9 frames de expressões/poses). Substitui o conceito de "dispositivo" do spec F6.2 anterior. Nenhum asset do Capri/FNAF/DDLC entra no repo; a inspiração é arquitetural (catálogos, camadas, click-through), não visual.
+- **Arquitetura de avatar estudada do CapriCore:** manifestos JSON por pacote com âncoras/hashes, camada de boca independente da pose, janelas transparentes com click-through, efeitos procedurais no renderer e marcadores de controle de avatar na resposta do modelo. Nem tudo entra no MVP — decidir por fatias.
 
 ## Stack e arquitetura
 
@@ -142,7 +144,7 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 
 ## Próximas tarefas
 
-1. **F6.2 — presença e personagem (prioridade visual do autor):** arte/sprite original, expressões e animações; a bolha/saída ancorada ao corpo e a janela sem caixa aparente. Terminal autoral já existe; falta o "habitante". Exige spec de arte antes de código.
+1. **F6.2 — presença do Nextrap (prioridade visual do autor):** integrar os 9 frames originais (repouso, feliz, pensando, glitch, carinho, sorriso, fala etc.) com troca por estado na janela transparente. Camada de boca separada ainda não gerada; lip-sync fica para fatia seguinte. Reescrever o spec F6.2 (o antigo era do "dispositivo").
 2. **Persistência e limite do histórico de conversa.**
 3. **Evolução da persona:** consumir `tone` no prompt, UI para trocar persona, escrita atômica de `persona.json` (diversos `Minor` da revisão).
 4. **Desafogar o C** (suspenso por decisão do autor): mover `src-tauri/target` (18,06 GB) para o D. Tentativa cancelada e revertida com sucesso; retomar só se você pedir.
