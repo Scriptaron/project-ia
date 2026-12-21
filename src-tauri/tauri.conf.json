@@ -14,8 +14,8 @@
       {
         "label": "main",
         "title": "I.A",
-        "width": 220,
-        "height": 260,
+        "width": 420,
+        "height": 320,
         "transparent": true,
         "alwaysOnTop": true,
         "decorations": false,

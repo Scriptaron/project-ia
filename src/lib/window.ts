@@ -3,7 +3,7 @@ import { getCurrentWindow, LogicalSize } from "@tauri-apps/api/window";
 export type PanelMode = "glyph" | "panel";
 
 const SIZES: Record<PanelMode, { width: number; height: number }> = {
-  glyph: { width: 220, height: 260 },
+  glyph: { width: 420, height: 320 },
   panel: { width: 420, height: 520 },
 };
 

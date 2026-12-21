@@ -134,6 +134,32 @@ function App() {
   const layout = { "--face-bottom": `${faceBottomPercent()}%` } as CSSProperties;
   const preview = previewFor(lines);
 
+  const promptNode = (
+    <div className="prompt">
+      <span className="sigil" aria-hidden="true">›</span>
+      <input
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        onKeyDown={(e) => e.key === "Enter" && send()}
+        disabled={busy}
+        placeholder="fale com o I.A"
+        aria-label="Mensagem"
+      />
+      <span className={`caret ${state}`} aria-hidden="true" />
+      <button
+        type="button"
+        className="send"
+        onClick={send}
+        disabled={busy || !draft.trim()}
+        aria-label="Enviar"
+      >
+        ↑
+      </button>
+    </div>
+  );
+
   return (
     <main className={`container ${mode}`} style={layout}>
       <div className="nextrap" aria-hidden="true">
@@ -147,14 +173,15 @@ function App() {
       </header>
 
       {mode === "glyph" ? (
-        <>
+        <aside className="glyph-side">
           <section className={`glyph-bubble ${state}`} data-state={state} aria-label="última fala">
             {preview || "..."}
           </section>
+          {promptNode}
           <div className="controls">
             <button type="button" className="ghost" onClick={toggleMode}>abrir painel</button>
           </div>
-        </>
+        </aside>
       ) : (
         <>
           <div className="model-row" title="Reinicie o app para aplicar">
@@ -176,29 +203,7 @@ function App() {
             </div>
           </section>
 
-          <div className="prompt">
-            <span className="sigil" aria-hidden="true">›</span>
-            <input
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              onFocus={() => setFocused(true)}
-              onBlur={() => setFocused(false)}
-              onKeyDown={(e) => e.key === "Enter" && send()}
-              disabled={busy}
-              placeholder="fale com o I.A"
-              aria-label="Mensagem"
-            />
-            <span className={`caret ${state}`} aria-hidden="true" />
-            <button
-              type="button"
-              className="send"
-              onClick={send}
-              disabled={busy || !draft.trim()}
-              aria-label="Enviar"
-            >
-              ↑
-            </button>
-          </div>
+          {promptNode}
 
           <div className="controls">
             <button type="button" className="ghost" onClick={toggleMode}>recolher</button>

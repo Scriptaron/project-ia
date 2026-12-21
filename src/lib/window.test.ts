@@ -29,7 +29,7 @@ describe("window", () => {
   it("shrinks back to the glyph size", async () => {
     await resizeFor("glyph");
     expect(setSize).toHaveBeenCalledWith(
-      expect.objectContaining({ width: 220, height: 260 }),
+      expect.objectContaining({ width: 420, height: 320 }),
     );
   });
 });
