@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { faceBottomPercent, frameFile, frameFor, mouthFile, mouthFor } from "./avatar";
+import { faceBottomPercent, frameFile, frameFor, mouthFile, mouthFor, previewFor } from "./avatar";
 
 describe("nextrap manifest", () => {
   it("resolves frame files from the manifest", () => {
@@ -13,6 +13,29 @@ describe("nextrap manifest", () => {
 
   it("exposes the face bottom bound for layout", () => {
     expect(faceBottomPercent()).toBe(68);
+  });
+});
+
+describe("glyph preview", () => {
+  it("is empty when there are no lines", () => {
+    expect(previewFor([])).toBe("");
+  });
+
+  it("uses the last non-empty line", () => {
+    expect(
+      previewFor([
+        { role: "assistant", text: "Estou aqui." },
+        { role: "user", text: "oi" },
+        { role: "assistant", text: "Olá!" },
+      ])
+    ).toBe("Olá!");
+  });
+
+  it("truncates long lines", () => {
+    const long = "a".repeat(80);
+    expect(previewFor([{ role: "assistant", text: long }])).toBe(
+      `${"a".repeat(61)}...`
+    );
   });
 });
 

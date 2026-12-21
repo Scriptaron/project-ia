@@ -7,7 +7,7 @@ import {
   type Persona,
   type Settings,
 } from "./lib/ipc";
-import { faceBottomPercent, frameFile, frameFor, mouthFile, mouthFor } from "./lib/avatar";
+import { faceBottomPercent, frameFile, frameFor, mouthFile, mouthFor, previewFor } from "./lib/avatar";
 import { terminalState } from "./lib/terminal";
 import { resizeFor } from "./lib/window";
 import frameIdle from "./assets/nextrap/v1/pose_idle.png";
@@ -132,6 +132,7 @@ function App() {
   const mouth =
     ASSET_FILES[mouthFile(mouthFor((tokens % 3) / 2)) ?? ""] ?? mouthClosed;
   const layout = { "--face-bottom": `${faceBottomPercent()}%` } as CSSProperties;
+  const preview = previewFor(lines);
 
   return (
     <main className={`container ${mode}`} style={layout}>
@@ -145,56 +146,65 @@ function App() {
         <span className={`status ${state}`}>PRESENTE</span>
       </header>
 
-      {mode === "panel" && (
-        <div className="model-row" title="Reinicie o app para aplicar">
-          <span>modelo</span>
-          <input
-            value={modelDraft}
-            onChange={(e) => setModelDraft(e.target.value)}
-            onBlur={saveModel}
-            onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-            placeholder="modelo local"
-          />
-        </div>
+      {mode === "glyph" ? (
+        <>
+          <section className={`glyph-bubble ${state}`} data-state={state} aria-label="última fala">
+            {preview || "..."}
+          </section>
+          <div className="controls">
+            <button type="button" className="ghost" onClick={toggleMode}>abrir painel</button>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="model-row" title="Reinicie o app para aplicar">
+            <span>modelo</span>
+            <input
+              value={modelDraft}
+              onChange={(e) => setModelDraft(e.target.value)}
+              onBlur={saveModel}
+              onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+              placeholder="modelo local"
+            />
+          </div>
+
+          <section className={`terminal ${state}`} data-state={state} aria-label="terminal">
+            <div className="log">
+              {lines.map((line) => (
+                <p key={line.id} className={line.role}>{line.text}</p>
+              ))}
+            </div>
+          </section>
+
+          <div className="prompt">
+            <span className="sigil" aria-hidden="true">›</span>
+            <input
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              onFocus={() => setFocused(true)}
+              onBlur={() => setFocused(false)}
+              onKeyDown={(e) => e.key === "Enter" && send()}
+              disabled={busy}
+              placeholder="fale com o I.A"
+              aria-label="Mensagem"
+            />
+            <span className={`caret ${state}`} aria-hidden="true" />
+            <button
+              type="button"
+              className="send"
+              onClick={send}
+              disabled={busy || !draft.trim()}
+              aria-label="Enviar"
+            >
+              ↑
+            </button>
+          </div>
+
+          <div className="controls">
+            <button type="button" className="ghost" onClick={toggleMode}>recolher</button>
+          </div>
+        </>
       )}
-
-      <section className={`terminal ${state}`} data-state={state} aria-label="terminal">
-        <div className="log">
-          {lines.map((line) => (
-            <p key={line.id} className={line.role}>{line.text}</p>
-          ))}
-        </div>
-      </section>
-
-      <div className="prompt">
-        <span className="sigil" aria-hidden="true">›</span>
-        <input
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
-          onKeyDown={(e) => e.key === "Enter" && send()}
-          disabled={busy}
-          placeholder="fale com o I.A"
-          aria-label="Mensagem"
-        />
-        <span className={`caret ${state}`} aria-hidden="true" />
-        <button
-          type="button"
-          className="send"
-          onClick={send}
-          disabled={busy || !draft.trim()}
-          aria-label="Enviar"
-        >
-          ↑
-        </button>
-      </div>
-
-      <div className="controls">
-        <button type="button" className="ghost" onClick={toggleMode}>
-          {mode === "glyph" ? "abrir painel" : "recolher"}
-        </button>
-      </div>
     </main>
   );
 }

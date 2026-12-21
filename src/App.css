@@ -152,22 +152,30 @@ input {
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
 }
 
-.glyph .terminal {
-  top: 60%;
-  bottom: 62px;
-  left: 8px;
-  right: 8px;
-  padding: 4px;
+.glyph-bubble {
+  position: relative;
+  z-index: 2;
+  margin-top: auto;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #181512;
+  color: var(--paper);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 9px;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.glyph .log p {
-  font-size: 8px;
-  line-height: 1.3;
+.glyph-bubble[data-state="speaking"] {
+  border-color: rgba(200, 138, 74, 0.6);
 }
 
-.glyph .prompt,
-.glyph .controls {
-  padding: 2px 4px;
+.glyph-bubble[data-state="error"] {
+  border-color: rgba(200, 138, 74, 0.8);
+  color: var(--copper);
 }
 
 .terminal[data-state="speaking"] {
