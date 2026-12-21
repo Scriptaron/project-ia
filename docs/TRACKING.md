@@ -71,7 +71,7 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 
 `cargo test --lib`: 43 passed · `pnpm test`: 12 passed · `pnpm build`: exit 0.
 
-**Smoke visual da F6 bloqueado:** Smart App Control (política 1) passou a bloquear os executáveis recém-gerados pelo Cargo (`error 4551`), inclusive o binário do app e os harnesses de teste. Sem detecção de ameaça no Defender; artefatos são assinados como `NotSigned`. Nenhuma configuração de segurança foi alterada. Código compila; validação visual fica pendente de decisão do autor.
+**Smoke visual da F6 validado pelo autor em 2026-12-20:** app aberto na branch `f6-terminal-falante` com a exceção local do Defender aplicada pelo autor; terminal, prompt, cursor, nome da persona e estados conferidos na janela. Após as correções da revisão: `cargo test` 46 passed, `pnpm test` 12 passed, `pnpm build` exit 0, `cargo fmt --check` limpo. O bloqueio `4551` do Smart App Control foi resolvido por exceção local autorizada; nenhuma configuração de segurança foi alterada pelo mentor.
 
 ## Funcionalidades implementadas
 
@@ -125,12 +125,10 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 
 ## Débitos técnicos
 
-- Terminal autoral pronto; sprite/arte própria com expressões fica para evolução futura da F6 (hoje o mark é só CSS).
-- Smoke visual da F6 pendente por bloqueio do Smart App Control; verificação automatizada passou.
+- Terminal autoral pronto e validado na janela. Ainda falta a **dimensão de personagem/presença** que o autor sente faltar em relação ao Capri: sprite/arte própria, expressões e animações — hoje o mark é só CSS. Fica como F6.2 (evolução visual), não está feito.
 - Conversa vive só em memória: some ao reiniciar e cresce sem limite de contexto.
 - Erro de provider aparece na UI como linha do assistente; diferenciar visualmente depois.
 - Trocar o modelo no painel só vale após reiniciar: o provider é criado no startup. Implementar troca a quente depois.
-- Botão "conectar" é só o `ping()` do scaffold: o chat não depende dele. Remover ou transformar em status do modelo local.
 - Se o provider falha no meio do stream, a UI pode mostrar tokens parciais junto com a linha de erro; o histórico em Rust fica correto, a tela não.
 - `chat_send` (resposta inteira) foi mantido como caminho alternativo; decidir se fica ou sai.
 - ADR de licença e definição do nome definitivo pendentes.
@@ -144,8 +142,7 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 
 ## Próximas tarefas
 
-1. **Retomar o smoke visual da F6** quando o bloqueio do Smart App Control for resolvido (decisão do autor).
-2. Arte/sprite próprio e expressões — evolução da F6.
-3. Persistência e limite do histórico de conversa.
-3. Botão "conectar": remover ou virar status do modelo local.
-4. Desafogar o C (suspenso por decisão do autor): mover `src-tauri/target` (18,06 GB) para o D. Tentativa cancelada e revertida com sucesso; retomar só se você pedir.
+1. **F6.2 — presença e personagem (prioridade visual do autor):** arte/sprite original, expressões e animações; a bolha/saída ancorada ao corpo e a janela sem caixa aparente. Terminal autoral já existe; falta o "habitante". Exige spec de arte antes de código.
+2. **Persistência e limite do histórico de conversa.**
+3. **Evolução da persona:** consumir `tone` no prompt, UI para trocar persona, escrita atômica de `persona.json` (diversos `Minor` da revisão).
+4. **Desafogar o C** (suspenso por decisão do autor): mover `src-tauri/target` (18,06 GB) para o D. Tentativa cancelada e revertida com sucesso; retomar só se você pedir.
