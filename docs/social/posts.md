@@ -215,3 +215,15 @@ Escrevi os testes antes de cada parte: store de persona, injeção do `system`, 
 O smoke visual ficou preso: o Smart App Control do Windows passou a bloquear os executáveis recém-gerados pelo Cargo. Não há detecção de ameaça no Defender e os binários são apenas não assinados. Não mexi na configuração de segurança — prefiro decidir isso com calma. O código compila; falta ver na janela.
 
 Quando vocês lidam com política de segurança do sistema durante o desenvolvimento, aceitam exceção local ou preferem esperar?
+
+## 2026-20-12 — Nextrap ganha corpo
+
+Mudei de ideia no meio do caminho: o companheiro agora é o Nextrap, personagem original que eu mesmo desenhei. Não é mais um dispositivo nem um glifo — é um robô com olhos verdes em espiral, terno escuro e detalhes cobre.
+
+Recebi 9 PNGs do autor: 6 poses e 3 variações de boca. As bocas vieram como retratos completos, não como camadas. Escrevi um script em Pillow que compara cada retrato com a pose neutra e extrai só os pixels que mudaram dentro da região da boca. Testei a extração verificando que o alpha fica contido na área certa e que recompor o overlay sobre a base reproduz o original com média de erro abaixo de 4/255.
+
+O pacote tem manifesto com âncora, bounds e SHA-256 — ideia que estudei do CapriCore, sem copiar nada dele. As funções que escolhem pose e nível de boca são puras e testadas; o terminal da F6.1 agora aparece sobre o corpo do personagem, e a boca muda enquanto os tokens chegam.
+
+Tudo verde: testes Rust, 17 testes de frontend, build, e os dois scripts Python. O smoke visual ficou preso de novo no Smart App Control: um binário recém-compilado foi bloqueado com `4551`. Vou decidir isso com calma antes de mexer em segurança.
+
+Vocês já perderam tempo por um bloqueio de sistema operacional que não era erro do código?

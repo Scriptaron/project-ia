@@ -75,6 +75,12 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 
 **Smoke visual da F6 validado pelo autor em 2026-12-20:** app aberto na branch `f6-terminal-falante` com a exceção local do Defender aplicada pelo autor; terminal, prompt, cursor, nome da persona e estados conferidos na janela. Após as correções da revisão: `cargo test` 46 passed, `pnpm test` 12 passed, `pnpm build` exit 0, `cargo fmt --check` limpo. O bloqueio `4551` do Smart App Control foi resolvido por exceção local autorizada; nenhuma configuração de segurança foi alterada pelo mentor.
 
+- **F6.2 — Nextrap na janela (branch `f6-2-nextrap`):** 9 PNGs originais do autor (6 poses + 3 bocas), extração das bocas por diferença contra `pose_idle` com Pillow, `manifest.json` com âncoras/bounds/sha256, funções puras `frameFor`/`mouthFor`, sprite e overlay integrados ao terminal. Licença MIT dos assets separada do código.
+
+`cargo test`: exit 0 · `pnpm test`: 17 passed · `pnpm build`: exit 0 · Python mouths/manifest: OK.
+
+**Smoke visual da F6.2 bloqueado:** `error 4551` voltou no binário recém-recompilado; política 1, sem detecção de ameaça, `NotSigned`. Exclusão local adicionada pelo autor, mas não verificável sem admin e aparentemente insuficiente para o Smart App Control. Decisão do autor pendente; nenhuma configuração de segurança alterada pelo mentor.
+
 ## Funcionalidades implementadas
 
 - Domínio de configurações com valores padrão (`always_on_top: true`, `start_minimized: false`).
@@ -127,7 +133,9 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 
 ## Débitos técnicos
 
-- Terminal autoral pronto e validado na janela. Ainda falta a **dimensão de personagem/presença** que o autor sente faltar em relação ao Capri: sprite/arte própria, expressões e animações — hoje o mark é só CSS. Fica como F6.2 (evolução visual), não está feito.
+- Nextrap integrado com 6 poses e 3 níveis de boca; smoke visual pendente do `4551`.
+- PNGs de 2048×2048 somam ~35 MB no bundle; otimizar/redimensionar depois.
+- Bocas extraídas por diferença têm leve ruído na borda; aceitável no composite, mas pode ser refinado.
 - Conversa vive só em memória: some ao reiniciar e cresce sem limite de contexto.
 - Erro de provider aparece na UI como linha do assistente; diferenciar visualmente depois.
 - Trocar o modelo no painel só vale após reiniciar: o provider é criado no startup. Implementar troca a quente depois.
@@ -144,7 +152,8 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 
 ## Próximas tarefas
 
-1. **F6.2 — presença do Nextrap (prioridade visual do autor):** integrar os 9 frames originais (repouso, feliz, pensando, glitch, carinho, sorriso, fala etc.) com troca por estado na janela transparente. Camada de boca separada ainda não gerada; lip-sync fica para fatia seguinte. Reescrever o spec F6.2 (o antigo era do "dispositivo").
-2. **Persistência e limite do histórico de conversa.**
-3. **Evolução da persona:** consumir `tone` no prompt, UI para trocar persona, escrita atômica de `persona.json` (diversos `Minor` da revisão).
-4. **Desafogar o C** (suspenso por decisão do autor): mover `src-tauri/target` (18,06 GB) para o D. Tentativa cancelada e revertida com sucesso; retomar só se você pedir.
+1. **Retomar o smoke visual da F6.2** quando o `4551` for resolvido (decisão do autor sobre segurança).
+2. Click-through da janela e arrastar/carinho — fatia própria, inspirada no CapriCore.
+3. **Persistência e limite do histórico de conversa.**
+4. **Evolução da persona:** consumir `tone` no prompt, UI para trocar persona, escrita atômica de `persona.json`; Avatar Control Protocol depois do MVP de presença.
+5. **Desafogar o C** (suspenso por decisão do autor): mover `src-tauri/target` (18,06 GB) para o D. Tentativa cancelada e revertida com sucesso; retomar só se você pedir.
