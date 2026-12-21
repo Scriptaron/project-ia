@@ -227,3 +227,7 @@ O pacote tem manifesto com âncora, bounds e SHA-256 — ideia que estudei do Ca
 Tudo verde: testes Rust, 17 testes de frontend, build, e os dois scripts Python. O smoke visual ficou preso de novo no Smart App Control: um binário recém-compilado foi bloqueado com `4551`. Vou decidir isso com calma antes de mexer em segurança.
 
 Vocês já perderam tempo por um bloqueio de sistema operacional que não era erro do código?
+
+Depois da revisão, o glyph mudou: em vez de tentar chatar dentro de 220×260, ele agora mostra só o Nextrap, o chip de presença e a última fala resumida numa bolha curta. O chat completo continua no painel. A licença dos assets foi confirmada como MIT, separada da licença do código.
+
+Aprendi com o revisor que "manifest verificado" não pode ser decorativo: o `manifest.json` agora resolve os arquivos em runtime e o comando `test:all` roda frontend e os dois scripts Python juntos.

@@ -79,7 +79,9 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 
 `cargo test`: exit 0 · `pnpm test`: 17 passed · `pnpm build`: exit 0 · Python mouths/manifest: OK.
 
-**Smoke visual da F6.2 bloqueado:** `error 4551` voltou no binário recém-recompilado; política 1, sem detecção de ameaça, `NotSigned`. Exclusão local adicionada pelo autor, mas não verificável sem admin e aparentemente insuficiente para o Smart App Control. Decisão do autor pendente; nenhuma configuração de segurança alterada pelo mentor.
+**Smoke visual da F6.2:** `error 4551` voltou no binário recém-recompilado; política 1, sem detecção de ameaça, `NotSigned`. Autor adicionou exclusão específica para `src-tauri\target` e o app voltou a abrir. Primeira screenshot mostrou Nextrap correto, mas o glyph com chat apertado; autor escolheu "só presença + bolha curta", já implementado (`previewFor` com testes). Falta confirmação visual do glyph final.
+
+- **Licença dos assets Nextrap confirmada:** MIT, separada do código (`src/assets/nextrap/v1/LICENSE.md`), decisão do autor em 2026-12-21.
 
 ## Funcionalidades implementadas
 
@@ -152,7 +154,7 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 
 ## Próximas tarefas
 
-1. **Retomar o smoke visual da F6.2** quando o `4551` for resolvido (decisão do autor sobre segurança).
+1. **Confirmar o glyph final** (só presença + bolha curta) e o painel com Nextrap na janela.
 2. Click-through da janela e arrastar/carinho — fatia própria, inspirada no CapriCore.
 3. **Persistência e limite do histórico de conversa.**
 4. **Evolução da persona:** consumir `tone` no prompt, UI para trocar persona, escrita atômica de `persona.json`; Avatar Control Protocol depois do MVP de presença.
