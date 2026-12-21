@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "character": "Nextrap",
+  "frames": [
+    {
+      "id": "idle",
+      "file": "pose_idle.png",
+      "anchor": [
+        1024,
+        1250
+      ],
+      "bounds": {
+        "x": 0.28,
+        "y": 0.22,
+        "w": 0.44,
+        "h": 0.46
+      },
+      "sha256": "6859d91d4dc91c0b4be0cc97201258c9b23a78ca3cbe35af990bd7bddc446017"
+    },
+    {
+      "id": "happy",
+      "file": "pose_happy.png",
+      "anchor": [
+        1024,
+        1250
+      ],
+      "bounds": {
+        "x": 0.28,
+        "y": 0.22,
+        "w": 0.44,
+        "h": 0.46
+      },
+      "sha256": "1a8e5ed2caba2a949323d013aba86963a54978feef076e77de54608a33d55bbe"
+    },
+    {
+      "id": "sleepy",
+      "file": "pose_sleepy.png",
+      "anchor": [
+        1024,
+        1250
+      ],
+      "bounds": {
+        "x": 0.28,
+        "y": 0.22,
+        "w": 0.44,
+        "h": 0.46
+      },
+      "sha256": "3fd2fcf5ce7676a9fc3a9c6a36e48663c6ca5d897ef98f0b8b7f0a9be45ee24f"
+    },
+    {
+      "id": "thinking",
+      "file": "pose_thinking.png",
+      "anchor": [
+        1024,
+        1250
+      ],
+      "bounds": {
+        "x": 0.28,
+        "y": 0.22,
+        "w": 0.44,
+        "h": 0.46
+      },
+      "sha256": "ea0965fb8aa000eaf926f54d7649c3777ea6e4995bfdf34a4acd149e371f005c"
+    },
+    {
+      "id": "corrupted",
+      "file": "pose_corrupted.png",
+      "anchor": [
+        1024,
+        1250
+      ],
+      "bounds": {
+        "x": 0.28,
+        "y": 0.22,
+        "w": 0.44,
+        "h": 0.46
+      },
+      "sha256": "b6c2454805d068e92768f966ed946e0e832d3af1aea3523328713f2ec4c214b5"
+    },
+    {
+      "id": "headpat",
+      "file": "pose_headpat.png",
+      "anchor": [
+        1024,
+        1250
+      ],
+      "bounds": {
+        "x": 0.28,
+        "y": 0.22,
+        "w": 0.44,
+        "h": 0.46
+      },
+      "sha256": "5159c78e6fa917b292f0e28def9a8467964b09be9986b7da08c5b301fb9ab486"
+    }
+  ],
+  "mouths": [
+    {
+      "id": "closed",
+      "file": "mouth-layer-0.png",
+      "anchor": [
+        1024,
+        1250
+      ],
+      "bounds": {
+        "x": 0.4,
+        "y": 0.586,
+        "w": 0.21,
+        "h": 0.098
+      },
+      "sha256": "5322f159e4beadfd19de5c7de6bddf3cd844f4023f356a32aced1cc84655fd38"
+    },
+    {
+      "id": "mid",
+      "file": "mouth-layer-1.png",
+      "anchor": [
+        1024,
+        1250
+      ],
+      "bounds": {
+        "x": 0.4,
+        "y": 0.586,
+        "w": 0.21,
+        "h": 0.098
+      },
+      "sha256": "3ffea55f45f5a2e5401684afe2a05baeeaad3c3ec0b30a93b88e7fa576f6ce9e"
+    },
+    {
+      "id": "open",
+      "file": "mouth-layer-2.png",
+      "anchor": [
+        1024,
+        1250
+      ],
+      "bounds": {
+        "x": 0.4,
+        "y": 0.586,
+        "w": 0.21,
+        "h": 0.098
+      },
+      "sha256": "1f45769ba43fe5de034dfa61b913a3f2e5b649ebde08cba3e1abb2382f06ecc8"
+    }
+  ]
+}
