@@ -7,12 +7,37 @@ import {
   type Persona,
   type Settings,
 } from "./lib/ipc";
+import { frameFor, mouthFor } from "./lib/avatar";
 import { terminalState } from "./lib/terminal";
 import { resizeFor } from "./lib/window";
+import frameIdle from "./assets/nextrap/v1/pose_idle.png";
+import frameHappy from "./assets/nextrap/v1/pose_happy.png";
+import frameSleepy from "./assets/nextrap/v1/pose_sleepy.png";
+import frameThinking from "./assets/nextrap/v1/pose_thinking.png";
+import frameCorrupted from "./assets/nextrap/v1/pose_corrupted.png";
+import frameHeadpat from "./assets/nextrap/v1/pose_headpat.png";
+import mouthClosed from "./assets/nextrap/v1/mouth-layer-0.png";
+import mouthMid from "./assets/nextrap/v1/mouth-layer-1.png";
+import mouthOpen from "./assets/nextrap/v1/mouth-layer-2.png";
 import "./App.css";
 
 type Mode = "glyph" | "panel";
 type ChatLine = { id: number; role: "user" | "assistant"; text: string };
+
+const FRAME_FILES: Record<string, string> = {
+  idle: frameIdle,
+  happy: frameHappy,
+  sleepy: frameSleepy,
+  thinking: frameThinking,
+  corrupted: frameCorrupted,
+  headpat: frameHeadpat,
+};
+
+const MOUTH_FILES: Record<string, string> = {
+  closed: mouthClosed,
+  mid: mouthMid,
+  open: mouthOpen,
+};
 
 function App() {
   const [mode, setMode] = useState<Mode>("glyph");
@@ -20,6 +45,8 @@ function App() {
   const [lines, setLines] = useState<ChatLine[]>([]);
   const [busy, setBusy] = useState(false);
   const [focused, setFocused] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [tokens, setTokens] = useState(0);
   const [persona, setPersona] = useState<Persona | null>(null);
   const [settings, setSettings] = useState<Settings | null>(null);
   const [modelDraft, setModelDraft] = useState("");
@@ -29,9 +56,12 @@ function App() {
     personaGet()
       .then((loaded) => {
         setPersona(loaded);
-        setLines([{ id: nextId.current++, role: "assistant", text: loaded.greeting }]);
+        setLines((prev) =>
+          prev.length ? prev : [{ id: nextId.current++, role: "assistant", text: loaded.greeting }]
+        );
       })
       .catch((error: unknown) => {
+        setFailed(true);
         setLines([
           {
             id: nextId.current++,
@@ -69,6 +99,8 @@ function App() {
     if (!text || busy) return;
     setDraft("");
     setBusy(true);
+    setFailed(false);
+    setTokens(0);
     const userId = nextId.current++;
     const replyId = nextId.current++;
     setLines((prev) => [
@@ -78,6 +110,7 @@ function App() {
     ]);
     try {
       await chatSendStream(text, (token) => {
+        setTokens((count) => count + 1);
         setLines((prev) =>
           prev.map((line) =>
             line.id === replyId ? { ...line, text: line.text + token } : line
@@ -85,6 +118,7 @@ function App() {
         );
       });
     } catch (error) {
+      setFailed(true);
       setLines((prev) =>
         prev.map((line) =>
           line.id === replyId ? { ...line, text: `erro: ${String(error)}` } : line
@@ -95,12 +129,18 @@ function App() {
     }
   }
 
-  const state = terminalState(busy, focused);
+  const state = failed ? "error" : terminalState(busy, focused);
+  const frame = FRAME_FILES[frameFor(state)];
+  const mouth = MOUTH_FILES[mouthFor((tokens % 3) / 2)];
 
   return (
     <main className={`container ${mode}`}>
+      <div className="nextrap" aria-hidden="true">
+        <img className="pose" src={frame} alt="" />
+        {state === "speaking" && <img className="mouth" src={mouth} alt="" />}
+      </div>
+
       <header className="brand">
-        <span className="mark" aria-hidden="true" />
         <span className="name">{persona?.name ?? "I.A"}</span>
         <span className={`status ${state}`}>PRESENTE</span>
       </header>
@@ -123,7 +163,6 @@ function App() {
           {lines.map((line) => (
             <p key={line.id} className={line.role}>{line.text}</p>
           ))}
-          <p className="echo" aria-hidden="true" />
         </div>
       </section>
 

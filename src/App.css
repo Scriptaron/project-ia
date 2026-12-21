@@ -35,6 +35,7 @@ input {
 }
 
 .container {
+  position: relative;
   width: 100%;
   height: 100%;
   padding: 12px;
@@ -48,7 +49,25 @@ input {
     inset 0 1px 0 rgba(255, 240, 220, 0.05);
 }
 
+.nextrap {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.nextrap img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center top;
+}
+
 .brand {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -93,6 +112,8 @@ input {
 }
 
 .model-row {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -117,8 +138,12 @@ input {
 }
 
 .terminal {
-  position: relative;
-  flex: 1;
+  position: absolute;
+  z-index: 2;
+  top: 58%;
+  bottom: 76px;
+  left: 12px;
+  right: 12px;
   min-height: 0;
   padding: 9px;
   border: 1px solid var(--line);
@@ -192,6 +217,9 @@ input {
 }
 
 .prompt {
+  position: relative;
+  z-index: 2;
+  margin-top: auto;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -263,6 +291,8 @@ input {
 }
 
 .controls {
+  position: relative;
+  z-index: 2;
   display: flex;
   gap: 6px;
 }
