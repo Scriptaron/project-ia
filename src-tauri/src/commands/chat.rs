@@ -12,6 +12,10 @@ fn describe(error: ProviderError) -> String {
     }
 }
 
+fn describe_persona_error(error: crate::domain::settings::StoreError) -> String {
+    crate::commands::persona::describe(error)
+}
+
 fn system_from_instructions(instructions: &str) -> Option<&str> {
     let trimmed = instructions.trim();
     if trimmed.is_empty() {
@@ -34,10 +38,7 @@ pub async fn chat_send_impl(
 
 #[tauri::command]
 pub async fn chat_send(state: tauri::State<'_, AppState>, text: String) -> Result<String, String> {
-    let persona = state
-        .persona
-        .load()
-        .map_err(|e| format!("Não consegui ler a persona: {:?}", e))?;
+    let persona = state.persona.load().map_err(describe_persona_error)?;
     let system = system_from_instructions(&persona.instructions);
     let mut conversation = state.conversation.lock().await;
     chat_send_impl(state.provider.as_ref(), &mut conversation, &text, system).await
@@ -49,10 +50,7 @@ pub async fn chat_send_stream(
     text: String,
     on_event: Channel<String>,
 ) -> Result<String, String> {
-    let persona = state
-        .persona
-        .load()
-        .map_err(|e| format!("Não consegui ler a persona: {:?}", e))?;
+    let persona = state.persona.load().map_err(describe_persona_error)?;
     let system = system_from_instructions(&persona.instructions);
     let mut conversation = state.conversation.lock().await;
     send_message_stream(
@@ -121,6 +119,14 @@ mod tests {
 
         assert!(error.contains("Sem conexão"));
         assert_eq!(conversation.messages().len(), 1);
+    }
+
+    #[test]
+    fn persona_load_error_is_readable() {
+        assert_eq!(
+            describe_persona_error(crate::domain::settings::StoreError::Decode("x".into())),
+            "Manifesto de persona inválido: x"
+        );
     }
 
     #[test]

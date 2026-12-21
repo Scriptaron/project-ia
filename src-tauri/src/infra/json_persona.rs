@@ -16,7 +16,14 @@ impl JsonPersonaStore {
 impl PersonaStore for JsonPersonaStore {
     fn load(&self) -> Result<Persona, StoreError> {
         match std::fs::read_to_string(&self.path) {
-            Ok(text) => serde_json::from_str(&text).map_err(|e| StoreError::Decode(e.to_string())),
+            Ok(text) => {
+                let mut persona: Persona =
+                    serde_json::from_str(&text).map_err(|e| StoreError::Decode(e.to_string()))?;
+                if persona.name.trim().is_empty() {
+                    persona.name = Persona::default().name;
+                }
+                Ok(persona)
+            }
             Err(error) if error.kind() == ErrorKind::NotFound => {
                 let persona = Persona::default();
                 self.save(&persona)?;
@@ -72,6 +79,30 @@ mod tests {
         let store = JsonPersonaStore::new(path);
 
         assert!(matches!(store.load().unwrap_err(), StoreError::Decode(_)));
+    }
+
+    #[test]
+    fn partial_manifest_uses_field_defaults() {
+        let path = temp_path("partial");
+        std::fs::write(&path, r#"{"name":"Voz Local"}"#).unwrap();
+        let store = JsonPersonaStore::new(path);
+        let defaults = Persona::default();
+
+        let loaded = store.load().unwrap();
+
+        assert_eq!(loaded.name, "Voz Local");
+        assert_eq!(loaded.greeting, defaults.greeting);
+        assert_eq!(loaded.instructions, defaults.instructions);
+        assert_eq!(loaded.id, defaults.id);
+    }
+
+    #[test]
+    fn blank_name_uses_default_name() {
+        let path = temp_path("blank-name");
+        std::fs::write(&path, r#"{"name":"   "}"#).unwrap();
+        let store = JsonPersonaStore::new(path);
+
+        assert_eq!(store.load().unwrap().name, Persona::default().name);
     }
 
     #[test]

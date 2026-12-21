@@ -31,7 +31,15 @@ function App() {
         setPersona(loaded);
         setLines([{ id: nextId.current++, role: "assistant", text: loaded.greeting }]);
       })
-      .catch(() => {});
+      .catch((error: unknown) => {
+        setLines([
+          {
+            id: nextId.current++,
+            role: "assistant",
+            text: `erro ao ler persona: ${String(error)}`,
+          },
+        ]);
+      });
 
     settingsGet()
       .then((loaded) => {

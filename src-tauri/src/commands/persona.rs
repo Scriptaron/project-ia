@@ -2,7 +2,7 @@ use crate::domain::persona::Persona;
 use crate::domain::settings::StoreError;
 use crate::state::AppState;
 
-fn describe(error: StoreError) -> String {
+pub fn describe(error: StoreError) -> String {
     match error {
         StoreError::Io(msg) => format!("Não consegui ler ou salvar a persona: {}", msg),
         StoreError::Decode(msg) => format!("Manifesto de persona inválido: {}", msg),

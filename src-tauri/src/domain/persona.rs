@@ -1,28 +1,48 @@
 use crate::domain::settings::StoreError;
 use serde::{Deserialize, Serialize};
 
+fn default_id() -> String {
+    "ia".into()
+}
+
+fn default_name() -> String {
+    "I.A".into()
+}
+
+fn default_greeting() -> String {
+    "Estou aqui. Pode falar.".into()
+}
+
+fn default_tone() -> String {
+    "calmo e direto".into()
+}
+
+fn default_instructions() -> String {
+    "Você é o I.A, um companheiro local e privado. Responda em português, com clareza, sem inventar habilidades.".into()
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Persona {
-    #[serde(default)]
+    #[serde(default = "default_id")]
     pub id: String,
-    #[serde(default)]
+    #[serde(default = "default_name")]
     pub name: String,
-    #[serde(default)]
+    #[serde(default = "default_greeting")]
     pub greeting: String,
-    #[serde(default)]
+    #[serde(default = "default_tone")]
     pub tone: String,
-    #[serde(default)]
+    #[serde(default = "default_instructions")]
     pub instructions: String,
 }
 
 impl Default for Persona {
     fn default() -> Self {
         Self {
-            id: "ia".into(),
-            name: "I.A".into(),
-            greeting: "Estou aqui. Pode falar.".into(),
-            tone: "calmo e direto".into(),
-            instructions: "Você é o I.A, um companheiro local e privado. Responda em português, com clareza, sem inventar habilidades.".into(),
+            id: default_id(),
+            name: default_name(),
+            greeting: default_greeting(),
+            tone: default_tone(),
+            instructions: default_instructions(),
         }
     }
 }
