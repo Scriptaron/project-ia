@@ -12,20 +12,36 @@ fn describe(error: ProviderError) -> String {
     }
 }
 
+fn describe_persona_error(error: crate::domain::settings::StoreError) -> String {
+    crate::commands::persona::describe(error)
+}
+
+fn system_from_instructions(instructions: &str) -> Option<&str> {
+    let trimmed = instructions.trim();
+    if trimmed.is_empty() {
+        None
+    } else {
+        Some(trimmed)
+    }
+}
+
 pub async fn chat_send_impl(
     provider: &dyn AiProvider,
     conversation: &mut Conversation,
     text: &str,
+    system: Option<&str>,
 ) -> Result<String, String> {
-    send_message(provider, conversation, text)
+    send_message(provider, conversation, text, system)
         .await
         .map_err(describe)
 }
 
 #[tauri::command]
 pub async fn chat_send(state: tauri::State<'_, AppState>, text: String) -> Result<String, String> {
+    let persona = state.persona.load().map_err(describe_persona_error)?;
+    let system = system_from_instructions(&persona.instructions);
     let mut conversation = state.conversation.lock().await;
-    chat_send_impl(state.provider.as_ref(), &mut conversation, &text).await
+    chat_send_impl(state.provider.as_ref(), &mut conversation, &text, system).await
 }
 
 #[tauri::command]
@@ -34,11 +50,14 @@ pub async fn chat_send_stream(
     text: String,
     on_event: Channel<String>,
 ) -> Result<String, String> {
+    let persona = state.persona.load().map_err(describe_persona_error)?;
+    let system = system_from_instructions(&persona.instructions);
     let mut conversation = state.conversation.lock().await;
     send_message_stream(
         state.provider.as_ref(),
         &mut conversation,
         &text,
+        system,
         &mut |token| {
             let _ = on_event.send(token);
         },
@@ -79,7 +98,7 @@ mod tests {
         let provider = FakeProvider { reply: "oi".into() };
         let mut conversation = Conversation::default();
 
-        let reply = chat_send_impl(&provider, &mut conversation, "olá")
+        let reply = chat_send_impl(&provider, &mut conversation, "olá", None)
             .await
             .unwrap();
 
@@ -94,12 +113,26 @@ mod tests {
     async fn chat_translates_provider_error() {
         let mut conversation = Conversation::default();
 
-        let error = chat_send_impl(&FailingProvider, &mut conversation, "olá")
+        let error = chat_send_impl(&FailingProvider, &mut conversation, "olá", None)
             .await
             .unwrap_err();
 
         assert!(error.contains("Sem conexão"));
         assert_eq!(conversation.messages().len(), 1);
+    }
+
+    #[test]
+    fn persona_load_error_is_readable() {
+        assert_eq!(
+            describe_persona_error(crate::domain::settings::StoreError::Decode("x".into())),
+            "Manifesto de persona inválido: x"
+        );
+    }
+
+    #[test]
+    fn blank_instructions_send_no_system_message() {
+        assert_eq!(system_from_instructions("   "), None);
+        assert_eq!(system_from_instructions(" regra "), Some("regra"));
     }
 
     #[test]

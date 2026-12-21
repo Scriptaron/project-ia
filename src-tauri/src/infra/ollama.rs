@@ -96,6 +96,7 @@ pub fn parse_reply(body: &str) -> Result<String, ProviderError> {
 
 fn role_name(role: &Role) -> &'static str {
     match role {
+        Role::System => "system",
         Role::User => "user",
         Role::Assistant => "assistant",
     }
@@ -245,6 +246,11 @@ mod tests {
             parse_reply(body).unwrap_err(),
             ProviderError::Decode(_)
         ));
+    }
+
+    #[test]
+    fn role_name_system_is_system() {
+        assert_eq!(role_name(&Role::System), "system");
     }
 
     #[test]

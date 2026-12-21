@@ -203,3 +203,15 @@ Também descobri que o botão "conectar" é só um `ping()` farol do scaffold: o
 Agora são 33 testes Rust e 7 de frontend passando. A próxima é a F6: a que muda a cara do projeto de painel para companheiro.
 
 Vocês guardam escolha de modelo em config ou deixam o usuário decidir toda vez que abre?
+
+## 2026-20-12 — F6: de janela de chat para terminal falante
+
+Mudei a cara do I.A. Em vez de um painel comum, ele agora é um terminal: saída monoespaçada, prompt com `›`, cursor piscando e três estados — parado, escutando quando o campo tem foco, falando enquanto os tokens chegam.
+
+A persona virou manifesto de dados: nome, saudação, tom e instruções num `persona.json` no `app_data_dir`. As instruções são enviadas ao modelo como mensagem `system`, mas não entram no histórico salvo da conversa. Trocar a persona não mexe em código — e nada de personagem de terceiro foi para o repo; placeholders ficam em `local-assets/`, ignorada pelo git.
+
+Escrevi os testes antes de cada parte: store de persona, injeção do `system`, contrato IPC e os estados do terminal. Agora são 43 testes Rust e 12 de frontend passando.
+
+O smoke visual ficou preso: o Smart App Control do Windows passou a bloquear os executáveis recém-gerados pelo Cargo. Não há detecção de ameaça no Defender e os binários são apenas não assinados. Não mexi na configuração de segurança — prefiro decidir isso com calma. O código compila; falta ver na janela.
+
+Quando vocês lidam com política de segurança do sistema durante o desenvolvimento, aceitam exceção local ou preferem esperar?

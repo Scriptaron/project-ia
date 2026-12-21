@@ -8,7 +8,15 @@ vi.mock("@tauri-apps/api/core", () => ({
 }));
 
 import { invoke } from "@tauri-apps/api/core";
-import { chatSend, chatSendStream, ping, settingsGet, settingsSet } from "./ipc";
+import {
+  chatSend,
+  chatSendStream,
+  personaGet,
+  personaSet,
+  ping,
+  settingsGet,
+  settingsSet,
+} from "./ipc";
 
 const mockedInvoke = vi.mocked(invoke);
 
@@ -46,6 +54,33 @@ describe("ipc", () => {
     };
     await settingsSet(settings);
     expect(mockedInvoke).toHaveBeenCalledWith("settings_set", { settings });
+  });
+
+  it("personaGet returns the manifest", async () => {
+    const persona = {
+      id: "ia",
+      name: "I.A",
+      greeting: "Oi.",
+      tone: "calmo",
+      instructions: "Responda curto.",
+    };
+    mockedInvoke.mockResolvedValue(persona);
+
+    await expect(personaGet()).resolves.toEqual(persona);
+    expect(mockedInvoke).toHaveBeenCalledWith("persona_get");
+  });
+
+  it("personaSet forwards the payload", async () => {
+    const persona = {
+      id: "privado",
+      name: "Voz Local",
+      greeting: "Oi.",
+      tone: "seco",
+      instructions: "Responda curto.",
+    };
+
+    await personaSet(persona);
+    expect(mockedInvoke).toHaveBeenCalledWith("persona_set", { persona });
   });
 
   it("chatSendStream streams tokens and resolves to full text", async () => {

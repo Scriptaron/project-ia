@@ -67,6 +67,12 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 
 `cargo test`: 33 passed · `pnpm test`: 7 passed · `pnpm build`: exit 0.
 
+- **F6 — terminal falante (branch `f6-terminal-falante`):** `Persona` + `PersonaStore` + `JsonPersonaStore` (`persona.json` no `app_data_dir`), comandos `persona_get`/`persona_set`; `Role::System` e `Message::system`, `send_message(_stream)` com `system: Option<&str>` enviado ao provider sem entrar no histórico persistido; contrato IPC `Persona`/`personaGet`/`personaSet` e `terminalState(busy, focused)`; UI em forma de terminal com saída monoespaçada, prompt com `›`, cursor piscando e três estados. Botão "conectar" removido. Spec e plano em `docs/superpowers/specs/` e `docs/superpowers/plans/`.
+
+`cargo test --lib`: 43 passed · `pnpm test`: 12 passed · `pnpm build`: exit 0.
+
+**Smoke visual da F6 validado pelo autor em 2026-12-20:** app aberto na branch `f6-terminal-falante` com a exceção local do Defender aplicada pelo autor; terminal, prompt, cursor, nome da persona e estados conferidos na janela. Após as correções da revisão: `cargo test` 46 passed, `pnpm test` 12 passed, `pnpm build` exit 0, `cargo fmt --check` limpo. O bloqueio `4551` do Smart App Control foi resolvido por exceção local autorizada; nenhuma configuração de segurança foi alterada pelo mentor.
+
 ## Funcionalidades implementadas
 
 - Domínio de configurações com valores padrão (`always_on_top: true`, `start_minimized: false`).
@@ -83,6 +89,8 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 - Interface com identidade própria: bolha flutuante, mark geométrico e paleta tinta/cobre/salva.
 - Botão "abrir painel" redimensiona a janela de verdade via `setSize()`.
 - Modelo escolhido persistido em SQLite e editável no painel, sem depender de `IA_MODEL`.
+- Persona trocável por manifesto de dados, com instruções injetadas no provider como mensagem `system`.
+- Terminal falante: saída monoespaçada, prompt com cursor e estados repouso/escutando/falando.
 - Documentação de processo e decisão de stack.
 
 ## Problemas encontrados e soluções
@@ -111,16 +119,16 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 - **`.panel { width: 560px }` em janela de 220 px:** o conteúdo transbordava e o navegador desenhava scrollbar horizontal, com texto cortado. Corrigido usando `width: 100%` no contêiner. Lição: CSS de painel precisa respeitar o tamanho da janela do Tauri.
 - **Licença do CapriCore atualizada:** o README atual diz código GPL-3.0-only, com arte/vozes em termos separados — a informação antiga de PolyForm estava desatualizada. Clean-room continua sendo a nossa escolha.
 - **Banco legado sem campo `model`:** o JSON salvo só tinha `always_on_top` e `start_minimized`; adicionar o campo sem `#[serde(default)]` faria o `load()` devolver `Decode`. Corrigido com default no campo e teste de linha legada.
+- **`error 4551` recorrente no Smart App Control:** após a F6, a política bloqueou o binário do app e os harnesses de teste recém-gerados. `VerifiedAndReputablePolicyState=1`, Defender ativo, sem detecções, artefatos `NotSigned`. `cargo check --lib` passou. Nenhuma configuração de segurança alterada; decisão do autor pendente.
 - **Tentativa de mover o `target` para o D cancelada pelo autor:** robocopy interrompido no meio; os 2,74 GB já movidos foram devolvidos via robocopy reverso, `.cargo/config.toml` removido e `src-tauri/target` voltou a 18,06 GB no C. `cargo test` 33 passed após a restauração. Decisão: manter o `target` no C por enquanto.
 - **404 em `/api/chat` diagnosticado como nome de modelo errado:** `IA_MODEL` é por terminal; sem ele, o fallback `llama3.2` era enviado e só `qwen2.5:0.5b` está instalado. Ollama responde 404 com `{"error":"model ... not found"}`. Evidência: `ollama list`, `/api/tags`, curl com `llama3.2` → 404 e com `qwen2.5:0.5b` → 200. A mensagem "Sem conexão" estava errada — o servidor respondia. Corrigida a tradução do erro; a causa (fallback) continua como dívida.
 
 ## Débitos técnicos
 
-- Identidade visual de verdade (arte própria, animações, expressões) fica para F6; hoje o mark é só CSS.
+- Terminal autoral pronto e validado na janela. Ainda falta a **dimensão de personagem/presença** que o autor sente faltar em relação ao Capri: sprite/arte própria, expressões e animações — hoje o mark é só CSS. Fica como F6.2 (evolução visual), não está feito.
 - Conversa vive só em memória: some ao reiniciar e cresce sem limite de contexto.
 - Erro de provider aparece na UI como linha do assistente; diferenciar visualmente depois.
 - Trocar o modelo no painel só vale após reiniciar: o provider é criado no startup. Implementar troca a quente depois.
-- Botão "conectar" é só o `ping()` do scaffold: o chat não depende dele. Remover ou transformar em status do modelo local.
 - Se o provider falha no meio do stream, a UI pode mostrar tokens parciais junto com a linha de erro; o histórico em Rust fica correto, a tela não.
 - `chat_send` (resposta inteira) foi mantido como caminho alternativo; decidir se fica ou sai.
 - ADR de licença e definição do nome definitivo pendentes.
@@ -134,7 +142,7 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 
 ## Próximas tarefas
 
-1. **F6 — identidade visual e presença:** arte própria, personagem na mesa, bolha ancorada nele e estados animados. É a task que falta para o projeto parecer um companion, não um painel de chat.
-2. Persistência e limite do histórico de conversa.
-3. Botão "conectar": remover ou virar status do modelo local.
-4. Desafogar o C (suspenso por decisão do autor): mover `src-tauri/target` (18,06 GB) para o D. Tentativa cancelada e revertida com sucesso; retomar só se você pedir.
+1. **F6.2 — presença e personagem (prioridade visual do autor):** arte/sprite original, expressões e animações; a bolha/saída ancorada ao corpo e a janela sem caixa aparente. Terminal autoral já existe; falta o "habitante". Exige spec de arte antes de código.
+2. **Persistência e limite do histórico de conversa.**
+3. **Evolução da persona:** consumir `tone` no prompt, UI para trocar persona, escrita atômica de `persona.json` (diversos `Minor` da revisão).
+4. **Desafogar o C** (suspenso por decisão do autor): mover `src-tauri/target` (18,06 GB) para o D. Tentativa cancelada e revertida com sucesso; retomar só se você pedir.

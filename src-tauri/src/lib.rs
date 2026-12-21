@@ -11,6 +11,7 @@ pub mod state;
 
 use crate::domain::conversation::Conversation;
 use crate::domain::settings::{SettingsStore, resolve_model};
+use crate::infra::json_persona::JsonPersonaStore;
 use crate::infra::ollama::OllamaProvider;
 use crate::infra::sqlite_settings::SqliteSettings;
 use crate::state::AppState;
@@ -77,11 +78,14 @@ pub fn run() {
                 store: Arc::new(store),
                 provider: Arc::new(provider),
                 conversation: Mutex::new(Conversation::default()),
+                persona: Arc::new(JsonPersonaStore::new(dir.join("persona.json"))),
             });
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
             commands::ping::ping,
+            commands::persona::persona_get,
+            commands::persona::persona_set,
             commands::chat::chat_send,
             commands::settings::settings_get,
             commands::chat::chat_send_stream,

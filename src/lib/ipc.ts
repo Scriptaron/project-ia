@@ -9,6 +9,22 @@ export function chatSendStream(
   return invoke<string>("chat_send_stream", { text, onEvent: channel });
 }
 
+export interface Persona {
+  id: string;
+  name: string;
+  greeting: string;
+  tone: string;
+  instructions: string;
+}
+
+export function personaGet(): Promise<Persona> {
+  return invoke<Persona>("persona_get");
+}
+
+export function personaSet(persona: Persona): Promise<void> {
+  return invoke<void>("persona_set", { persona });
+}
+
 export interface Settings {
   always_on_top: boolean;
   start_minimized: boolean;

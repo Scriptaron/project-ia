@@ -1,5 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { chatSendStream, ping, settingsGet, settingsSet, type Settings } from "./lib/ipc";
+import {
+  chatSendStream,
+  personaGet,
+  settingsGet,
+  settingsSet,
+  type Persona,
+  type Settings,
+} from "./lib/ipc";
+import { terminalState } from "./lib/terminal";
 import { resizeFor } from "./lib/window";
 import "./App.css";
 
@@ -7,17 +15,32 @@ type Mode = "glyph" | "panel";
 type ChatLine = { id: number; role: "user" | "assistant"; text: string };
 
 function App() {
-  const [status, setStatus] = useState("");
   const [mode, setMode] = useState<Mode>("glyph");
   const [draft, setDraft] = useState("");
   const [lines, setLines] = useState<ChatLine[]>([]);
   const [busy, setBusy] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [persona, setPersona] = useState<Persona | null>(null);
   const [settings, setSettings] = useState<Settings | null>(null);
   const [modelDraft, setModelDraft] = useState("");
   const nextId = useRef(0);
-  const connected = status === "pong";
 
   useEffect(() => {
+    personaGet()
+      .then((loaded) => {
+        setPersona(loaded);
+        setLines([{ id: nextId.current++, role: "assistant", text: loaded.greeting }]);
+      })
+      .catch((error: unknown) => {
+        setLines([
+          {
+            id: nextId.current++,
+            role: "assistant",
+            text: `erro ao ler persona: ${String(error)}`,
+          },
+        ]);
+      });
+
     settingsGet()
       .then((loaded) => {
         setSettings(loaded);
@@ -33,10 +56,6 @@ function App() {
     void settingsSet(next)
       .then(() => setSettings(next))
       .catch(() => {});
-  }
-
-  async function connect() {
-    setStatus(await ping());
   }
 
   function toggleMode() {
@@ -68,7 +87,7 @@ function App() {
     } catch (error) {
       setLines((prev) =>
         prev.map((line) =>
-          line.id === replyId ? { ...line, text: `Erro: ${String(error)}` } : line
+          line.id === replyId ? { ...line, text: `erro: ${String(error)}` } : line
         )
       );
     } finally {
@@ -76,14 +95,14 @@ function App() {
     }
   }
 
+  const state = terminalState(busy, focused);
+
   return (
     <main className={`container ${mode}`}>
       <header className="brand">
         <span className="mark" aria-hidden="true" />
-        <span className="name">I.A</span>
-        <span className={`status ${connected ? "on" : ""}`}>
-          {connected ? "PRESENTE" : "AGUARDANDO"}
-        </span>
+        <span className="name">{persona?.name ?? "I.A"}</span>
+        <span className={`status ${state}`}>PRESENTE</span>
       </header>
 
       {mode === "panel" && (
@@ -99,22 +118,28 @@ function App() {
         </div>
       )}
 
-      <section className="bubble" aria-label="conversa">
+      <section className={`terminal ${state}`} data-state={state} aria-label="terminal">
         <div className="log">
           {lines.map((line) => (
             <p key={line.id} className={line.role}>{line.text}</p>
           ))}
+          <p className="echo" aria-hidden="true" />
         </div>
       </section>
 
-      <div className="composer">
+      <div className="prompt">
+        <span className="sigil" aria-hidden="true">›</span>
         <input
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
           onKeyDown={(e) => e.key === "Enter" && send()}
           disabled={busy}
           placeholder="fale com o I.A"
+          aria-label="Mensagem"
         />
+        <span className={`caret ${state}`} aria-hidden="true" />
         <button
           type="button"
           className="send"
@@ -127,12 +152,7 @@ function App() {
       </div>
 
       <div className="controls">
-        <button type="button" className="ghost" onClick={connect}>conectar</button>
-        <button
-          type="button"
-          className="ghost"
-          onClick={toggleMode}
-        >
+        <button type="button" className="ghost" onClick={toggleMode}>
           {mode === "glyph" ? "abrir painel" : "recolher"}
         </button>
       </div>

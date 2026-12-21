@@ -23,6 +23,8 @@ dist-ssr
 *.sln
 *.sw?
 
+.env
+local-assets/
 /src-tauri/target/
 
 # Visual companion (scratch mockups)

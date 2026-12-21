@@ -30,12 +30,25 @@ pub fn settings_set(state: tauri::State<'_, AppState>, settings: Settings) -> Re
 mod tests {
     use super::{settings_get_impl, settings_set_impl};
     use crate::domain::conversation::{Conversation, Message};
+    use crate::domain::persona::{Persona, PersonaStore};
     use crate::domain::provider::{AiProvider, ProviderError};
     use crate::domain::settings::{Settings, SettingsStore, StoreError};
     use crate::state::AppState;
     use async_trait::async_trait;
     use std::sync::{Arc, Mutex};
     use tokio::sync::Mutex as AsyncMutex;
+
+    struct FakePersonaStore;
+
+    impl PersonaStore for FakePersonaStore {
+        fn load(&self) -> Result<Persona, StoreError> {
+            Ok(Persona::default())
+        }
+
+        fn save(&self, _persona: &Persona) -> Result<(), StoreError> {
+            Ok(())
+        }
+    }
 
     struct NoopProvider;
 
@@ -78,6 +91,7 @@ mod tests {
             store,
             provider: Arc::new(NoopProvider),
             conversation: AsyncMutex::new(Conversation::default()),
+            persona: Arc::new(FakePersonaStore),
         }
     }
 
