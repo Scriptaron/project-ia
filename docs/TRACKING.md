@@ -80,7 +80,7 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 
 `cargo test`: exit 0 · `pnpm test`: 17 passed · `pnpm build`: exit 0 · Python mouths/manifest: OK.
 
-**Smoke visual da F6.2:** `error 4551` voltou no binário recém-recompilado; política 1, sem detecção de ameaça, `NotSigned`. Autor adicionou exclusão específica para `src-tauri\target` e o app voltou a abrir. Primeira screenshot mostrou Nextrap correto, mas o glyph com chat apertado; autor escolheu "só presença + bolha curta", já implementado (`previewFor` com testes). Falta confirmação visual do glyph final.
+**Smoke visual da F6.2 validado pelo autor em 2026-12-21:** janela sem retângulo perceptível (`shadow: false`), bolha lateral com ponteiro e prompt visível no glyph, click-through nos cantos transparentes, carinho ao passar o mouse na cabeça, piscada/olhar aleatório, botão "conversa" abrindo/fechando o histórico e tray Mostrar/Ocultar — todos conferidos na janela. O `4551` não voltou após a exclusão de `src-tauri\target`.
 
 - **Migração para sprites v0 + animações idle procedurais:** `avatar.ts` migrado do manifesto v1 para o v0 (versão 2 com `visibleBounds`/`headBounds` e 20 poses). Novo mapeamento de estados: `listening→attentive`, `thinking→focused`, `sleepy→sleep`, `headpat→smirk`, `error→concerned`. `frameForVariant(state, variant)` permite micro-animações no idle sem mudar o estado global. `faceBottomPercent()` corrigido para usar `visibleBounds` do v0. `mouthCenterPercent()` adicionada para posicionamento futuro. `App.tsx` importa os sprites v0, adiciona `idleVariant: IdleVariant` como estado React; dois `useEffect` novos: piscada procedural (3–7 s, ciclo half→closed→half→base em 200 ms) e olhar aleatório (8–20 s, duração 1,2 s). `.nextrap .mouth` recebe `pointer-events: none` para não interferir com o `pat-zone`. Testes de avatar atualizados para o v0: `faceBottomPercent() === 97`, cobertura de `frameForVariant`.
 
@@ -158,8 +158,9 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 
 ## Próximas tarefas
 
-1. **Confirmar o glyph final** (só presença + bolha curta) e o painel com Nextrap na janela.
-2. Click-through da janela e arrastar/carinho — fatia própria, inspirada no CapriCore.
-3. **Persistência e limite do histórico de conversa.**
-4. **Evolução da persona:** consumir `tone` no prompt, UI para trocar persona, escrita atômica de `persona.json`; Avatar Control Protocol depois do MVP de presença.
-5. **Desafogar o C** (suspenso por decisão do autor): mover `src-tauri/target` (18,06 GB) para o D. Tentativa cancelada e revertida com sucesso; retomar só se você pedir.
+1. **Persistência e limite do histórico de conversa** — maior buraco funcional: a conversa some ao reiniciar e cresce sem limite.
+2. **Arrastar a janela** — click-through e carinho já estão implementados; capability `allow-start-dragging` já adicionada.
+3. **Evolução da persona:** consumir `tone` no prompt, UI para trocar persona, escrita atômica de `persona.json`; Avatar Control Protocol depois do MVP de presença.
+4. **F7 — ações no PC** com allowlist, confirmação e limites que a persona não pode alterar.
+5. **ADR de licença do código e nome definitivo** (I.A ainda é provisório).
+6. **Desafogar o C** (suspenso por decisão do autor): mover `src-tauri/target` (18,06 GB) para o D. Tentativa cancelada e revertida com sucesso; retomar só se você pedir.

@@ -259,3 +259,7 @@ Dois detalhes que só aparecem quando você integra de verdade: os PNGs foram ot
 Tudo verde: 45 testes de frontend, 3 do manifesto, 50 no Rust, build ok. A janela com `shadow: false` ainda precisa da conferência final na tela.
 
 Qual é a limpeza que vocês sempre adiam até o projeto quase pronto?
+
+Fechei o smoke visual com o autor: janela sem contorno perceptível, bolha lateral com ponteiro, prompt visível, click-through nos cantos, carinho, piscada, olhar aleatório, histórico sob demanda e tray Mostrar/Ocultar. Tudo conferido na tela — não só no teste.
+
+O próximo é o maior buraco funcional que resta: a conversa ainda some quando o app reinicia. Vamos persistir o histórico e limitar o contexto.
