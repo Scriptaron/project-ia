@@ -263,3 +263,17 @@ Qual é a limpeza que vocês sempre adiam até o projeto quase pronto?
 Fechei o smoke visual com o autor: janela sem contorno perceptível, bolha lateral com ponteiro, prompt visível, click-through nos cantos, carinho, piscada, olhar aleatório, histórico sob demanda e tray Mostrar/Ocultar. Tudo conferido na tela — não só no teste.
 
 O próximo é o maior buraco funcional que resta: a conversa ainda some quando o app reinicia. Vamos persistir o histórico e limitar o contexto.
+
+## 2026-22-12 — O I.A agora lembra
+
+Fechei a persistência da conversa. As mensagens vão para uma tabela `messages` no mesmo `settings.db`, atrás de uma trait no domínio — a infra só implementa. No startup, o histórico volta para a memória; a cada resposta, usuário e assistente são gravados. Se o provider falha, a fala do usuário fica salva e nenhuma resposta é inventada.
+
+Coloquei um teto de 50 mensagens. Não é limite por token, é um número simples e honesto: o bastante para a conversa fazer sentido sem crescer para sempre.
+
+Escrevi os testes antes: roundtrip, banco sem tabela, limite mantendo as últimas mensagens, e comandos `conversation_get`/`conversation_clear`. No frontend, o histórico carrega ao abrir e ganhou botão "limpar" dentro da conversa.
+
+Smoke completo: enviei mensagem, li o SQLite com 2 linhas, reiniciei e as falas voltaram na interface, cliquei em limpar e o banco zerou. Três estados provados na prática, não só no teste.
+
+Um detalhe que quase me enganou: "fechar a janela" só esconde o app na bandeja — o processo continua vivo e travou o Vite na reabertura. Para sair de verdade, é o menu Sair da bandeja.
+
+Vocês confiam mais em "salvei no banco" ou em "reiniciei e vi ali na tela"?

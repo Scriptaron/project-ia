@@ -11,7 +11,7 @@ pub mod domain;
 pub mod infra;
 pub mod state;
 
-use crate::domain::conversation::{Conversation, ConversationStore};
+use crate::domain::conversation::ConversationStore;
 use crate::domain::settings::{SettingsStore, resolve_model};
 use crate::infra::json_persona::JsonPersonaStore;
 use crate::infra::ollama::OllamaProvider;
