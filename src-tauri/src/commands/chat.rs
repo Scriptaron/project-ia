@@ -1,4 +1,5 @@
 use crate::application::conversation::{send_message, send_message_stream};
+use crate::commands::conversation::{record_reply, record_user};
 use crate::domain::conversation::Conversation;
 use crate::domain::provider::{AiProvider, ProviderError};
 use crate::state::AppState;
@@ -40,8 +41,11 @@ pub async fn chat_send_impl(
 pub async fn chat_send(state: tauri::State<'_, AppState>, text: String) -> Result<String, String> {
     let persona = state.persona.load().map_err(describe_persona_error)?;
     let system = system_from_instructions(&persona.instructions);
+    record_user(state.conversation_store.as_ref(), &text)?;
     let mut conversation = state.conversation.lock().await;
-    chat_send_impl(state.provider.as_ref(), &mut conversation, &text, system).await
+    let reply = chat_send_impl(state.provider.as_ref(), &mut conversation, &text, system).await?;
+    record_reply(state.conversation_store.as_ref(), &reply)?;
+    Ok(reply)
 }
 
 #[tauri::command]
@@ -52,8 +56,9 @@ pub async fn chat_send_stream(
 ) -> Result<String, String> {
     let persona = state.persona.load().map_err(describe_persona_error)?;
     let system = system_from_instructions(&persona.instructions);
+    record_user(state.conversation_store.as_ref(), &text)?;
     let mut conversation = state.conversation.lock().await;
-    send_message_stream(
+    let reply = send_message_stream(
         state.provider.as_ref(),
         &mut conversation,
         &text,
@@ -63,7 +68,9 @@ pub async fn chat_send_stream(
         },
     )
     .await
-    .map_err(describe)
+    .map_err(describe)?;
+    record_reply(state.conversation_store.as_ref(), &reply)?;
+    Ok(reply)
 }
 
 #[cfg(test)]
