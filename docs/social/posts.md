@@ -277,3 +277,7 @@ Smoke completo: enviei mensagem, li o SQLite com 2 linhas, reiniciei e as falas 
 Um detalhe que quase me enganou: "fechar a janela" só esconde o app na bandeja — o processo continua vivo e travou o Vite na reabertura. Para sair de verdade, é o menu Sair da bandeja.
 
 Vocês confiam mais em "salvei no banco" ou em "reiniciei e vi ali na tela"?
+
+Depois veio a revisão, e ela encontrou um problema que o smoke sequencial não via: clicar em "limpar" enquanto uma resposta ainda estava sendo gerada podia apagar a mensagem do banco e, quando o reply terminasse, gravar uma fala órfã que voltava no próximo reinício. Corrigimos serializando limpeza e turno sob o mesmo lock. O teto de 50 também passou a valer em memória, não só no SQLite.
+
+Aprendi de novo que "está salvo" e "está consistente" são frases diferentes. Teste de concorrência com `tokio::join!` vale mais que três smokes felizes.

@@ -86,6 +86,10 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 
 `pnpm test`: 40 passed · `pnpm build`: exit 0 · `tsc`: sem erros.
 
+- **Persistência da conversa:** tabela `messages` no `settings.db`, trait `ConversationStore`, teto de 50 em domínio e SQLite, restauração no startup, comandos `conversation_get`/`conversation_clear`. Revisão corrigiu corrida do "limpar" com turno em andamento, limite em memória, erro de persona e falha ao salvar resposta.
+
+`cargo test`: 65 passed · `pnpm test`: 47 passed · `pnpm build`: exit 0.
+
 ## Funcionalidades implementadas
 
 - Domínio de configurações com valores padrão (`always_on_top: true`, `start_minimized: false`).
@@ -143,7 +147,7 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 - `music_floor`, `music_window`, `note_*.png` presentes no v0 mas não usados ainda — reservados para modo música futuro.
 - Piscada e olhar aleatório resetam quando o estado sai do idle (ex.: ao falar). Os timers continuam rodando mas o `idleVariant` só se aplica quando `state === "idle" | "speaking"`. Comportamento aceitável no MVP.
 - Overlay de boca (`.nextrap .mouth`) herda `transform-origin: center bottom` da `.pose`, o que faz o glitch-burst deslocar a boca junto com o corpo — correto visualmente.
-- Conversa persistida em SQLite com limite de 50 mensagens; smoke validado em 2026-12-22 (gravação, restauração após reinício e botão limpar).
+- Conversa persistida em SQLite com limite de 50 mensagens (teto também em memória); smoke validado em 2026-12-22 (gravação, restauração após reinício e botão limpar). Revisão corrigiu corrida do "limpar" com turno em andamento, falha ao salvar resposta e erro de persona.
 - Erro de provider aparece na UI como linha do assistente; diferenciar visualmente depois.
 - Trocar o modelo no painel só vale após reiniciar: o provider é criado no startup. Implementar troca a quente depois.
 - Se o provider falha no meio do stream, a UI pode mostrar tokens parciais junto com a linha de erro; o histórico em Rust fica correto, a tela não.
