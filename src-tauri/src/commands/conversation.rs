@@ -36,9 +36,10 @@ pub fn conversation_get_impl(state: &AppState) -> Result<Vec<ChatLine>, String> 
         .collect())
 }
 
-pub fn conversation_clear_impl(state: &AppState) -> Result<(), String> {
+pub async fn conversation_clear_impl(state: &AppState) -> Result<(), String> {
+    let mut conversation = state.conversation.lock().await;
     state.conversation_store.clear().map_err(describe)?;
-    state.conversation.blocking_lock().clear();
+    conversation.clear();
     Ok(())
 }
 
@@ -56,8 +57,8 @@ pub fn conversation_get(state: tauri::State<'_, AppState>) -> Result<Vec<ChatLin
 }
 
 #[tauri::command]
-pub fn conversation_clear(state: tauri::State<'_, AppState>) -> Result<(), String> {
-    conversation_clear_impl(&state)
+pub async fn conversation_clear(state: tauri::State<'_, AppState>) -> Result<(), String> {
+    conversation_clear_impl(&state).await
 }
 
 #[cfg(test)]
@@ -149,18 +150,38 @@ mod tests {
         assert_eq!(messages[0].text, "oi");
     }
 
-    #[test]
-    fn clear_empties_store_and_memory() {
+    #[tokio::test]
+    async fn clear_empties_store_and_memory() {
         let store = Arc::new(FakeConversationStore {
             saved: Mutex::new(vec![Message::user("oi")]),
         });
         let state = app_state(store.clone());
-        state.conversation.blocking_lock().push(Message::user("oi"));
+        state.conversation.lock().await.push(Message::user("oi"));
 
-        conversation_clear_impl(&state).unwrap();
+        conversation_clear_impl(&state).await.unwrap();
 
         assert!(store.load().unwrap().messages().is_empty());
-        assert!(state.conversation.blocking_lock().messages().is_empty());
+        assert!(state.conversation.lock().await.messages().is_empty());
+    }
+
+    #[tokio::test]
+    async fn clear_waits_for_the_turn_lock() {
+        let store = Arc::new(FakeConversationStore {
+            saved: Mutex::new(vec![Message::user("oi")]),
+        });
+        let state = app_state(store.clone());
+
+        let hold = async {
+            let guard = state.conversation.lock().await;
+            std::thread::sleep(std::time::Duration::from_millis(50));
+            assert_eq!(store.load().unwrap().messages().len(), 1);
+            drop(guard);
+        };
+        let clear = conversation_clear_impl(&state);
+
+        let (_, cleared) = tokio::join!(hold, clear);
+        cleared.unwrap();
+        assert!(store.load().unwrap().messages().is_empty());
     }
 
     #[test]

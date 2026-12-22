@@ -109,6 +109,8 @@ function App() {
   const [glitchBurst, setGlitchBurst] = useState(false);
   const [poseShift, setPoseShift] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [clearError, setClearError] = useState("");
   const [tokens, setTokens] = useState(0);
   const [persona, setPersona] = useState<Persona | null>(null);
   const [settings, setSettings] = useState<Settings | null>(null);
@@ -148,11 +150,12 @@ function App() {
         // Banco sem histórico ainda é uma primeira execução válida.
       }
       if (stored.length) {
-        setLines(stored.map((line) => ({
+        const restored = stored.map((line) => ({
           id: nextId.current++,
-          role: line.role === "user" ? "user" : "assistant",
+          role: (line.role === "user" ? "user" : "assistant") as ChatLine["role"],
           text: line.text,
-        })));
+        }));
+        setLines((prev) => [...restored, ...prev]);
       }
 
       try {
@@ -167,11 +170,13 @@ function App() {
         }
       } catch (error: unknown) {
         setFailed(true);
-        setLines([{
+        setLines((prev) => [...prev, {
           id: nextId.current++,
           role: "assistant",
           text: `erro ao ler persona: ${String(error)}`,
         }]);
+      } finally {
+        setReady(true);
       }
     })();
 
@@ -289,8 +294,9 @@ function App() {
       .then(() => {
         setLines([]);
         setFailed(false);
+        setClearError("");
       })
-      .catch(() => {});
+      .catch((error: unknown) => setClearError(String(error)));
   }
 
   function toggleMode() {
@@ -376,7 +382,7 @@ function App() {
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(); } }}
-        disabled={busy}
+        disabled={busy || !ready}
         placeholder="fale com o Nextrap…"
         aria-label="Mensagem"
         autoComplete="off"
@@ -390,7 +396,7 @@ function App() {
         type="button"
         className="send"
         onClick={() => void send()}
-        disabled={busy || !draft.trim()}
+        disabled={busy || !ready || !draft.trim()}
         aria-label="Enviar"
       >
         ↑
@@ -455,10 +461,12 @@ function App() {
               type="button"
               className="ghost compact"
               onClick={clearConversation}
+              disabled={busy || !ready}
               aria-label="Limpar conversa"
             >
               limpar
             </button>
+            {clearError && <span className="clear-error">{clearError}</span>}
             {mode === "panel" && (
               <label className="model-label" title="Reinicie para aplicar">
                 <span>modelo</span>

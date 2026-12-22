@@ -1,9 +1,7 @@
-use crate::domain::conversation::{Conversation, ConversationStore, Message, Role};
+use crate::domain::conversation::{Conversation, ConversationStore, MAX_MESSAGES, Message, Role};
 use crate::domain::settings::StoreError;
 use rusqlite::{Connection, params};
 use std::path::PathBuf;
-
-const MAX_MESSAGES: usize = 50;
 
 pub struct SqliteConversation {
     path: PathBuf,
