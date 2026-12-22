@@ -163,7 +163,8 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 
 ## Próximas tarefas
 
-1. **Arrastar a janela** — click-through e carinho já estão implementados; capability `allow-start-dragging` já adicionada.
+1. **Push de `master`** — 9 commits locais ainda não publicados no remoto.
+2. **Arrastar a janela** — click-through e carinho já estão implementados; capability `allow-start-dragging` já adicionada.
 3. **Evolução da persona:** consumir `tone` no prompt, UI para trocar persona, escrita atômica de `persona.json`; Avatar Control Protocol depois do MVP de presença.
 4. **F7 — ações no PC** com allowlist, confirmação e limites que a persona não pode alterar.
 5. **ADR de licença do código e nome definitivo** (I.A ainda é provisório).
