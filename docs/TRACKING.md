@@ -86,6 +86,10 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 
 `pnpm test`: 40 passed · `pnpm build`: exit 0 · `tsc`: sem erros.
 
+- **Persistência da conversa:** tabela `messages` no `settings.db`, trait `ConversationStore`, teto de 50 em domínio e SQLite, restauração no startup, comandos `conversation_get`/`conversation_clear`. Revisão corrigiu corrida do "limpar" com turno em andamento, limite em memória, erro de persona e falha ao salvar resposta.
+
+`cargo test`: 65 passed · `pnpm test`: 47 passed · `pnpm build`: exit 0.
+
 ## Funcionalidades implementadas
 
 - Domínio de configurações com valores padrão (`always_on_top: true`, `start_minimized: false`).
@@ -103,6 +107,7 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 - Botão "abrir painel" redimensiona a janela de verdade via `setSize()`.
 - Modelo escolhido persistido em SQLite e editável no painel, sem depender de `IA_MODEL`.
 - Persona trocável por manifesto de dados, com instruções injetadas no provider como mensagem `system`.
+- Histórico da conversa persistido em SQLite (50 mensagens), restaurado no startup e com botão "limpar".
 - Terminal falante: saída monoespaçada, prompt com cursor e estados repouso/escutando/falando.
 - Documentação de processo e decisão de stack.
 
@@ -142,7 +147,7 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 - `music_floor`, `music_window`, `note_*.png` presentes no v0 mas não usados ainda — reservados para modo música futuro.
 - Piscada e olhar aleatório resetam quando o estado sai do idle (ex.: ao falar). Os timers continuam rodando mas o `idleVariant` só se aplica quando `state === "idle" | "speaking"`. Comportamento aceitável no MVP.
 - Overlay de boca (`.nextrap .mouth`) herda `transform-origin: center bottom` da `.pose`, o que faz o glitch-burst deslocar a boca junto com o corpo — correto visualmente.
-- Conversa vive só em memória: some ao reiniciar e cresce sem limite de contexto.
+- Conversa persistida em SQLite com limite de 50 mensagens (teto também em memória); smoke validado em 2026-12-22 (gravação, restauração após reinício e botão limpar). Revisão corrigiu corrida do "limpar" com turno em andamento, falha ao salvar resposta e erro de persona.
 - Erro de provider aparece na UI como linha do assistente; diferenciar visualmente depois.
 - Trocar o modelo no painel só vale após reiniciar: o provider é criado no startup. Implementar troca a quente depois.
 - Se o provider falha no meio do stream, a UI pode mostrar tokens parciais junto com a linha de erro; o histórico em Rust fica correto, a tela não.
@@ -158,8 +163,7 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 
 ## Próximas tarefas
 
-1. **Persistência e limite do histórico de conversa** — maior buraco funcional: a conversa some ao reiniciar e cresce sem limite.
-2. **Arrastar a janela** — click-through e carinho já estão implementados; capability `allow-start-dragging` já adicionada.
+1. **Arrastar a janela** — click-through e carinho já estão implementados; capability `allow-start-dragging` já adicionada.
 3. **Evolução da persona:** consumir `tone` no prompt, UI para trocar persona, escrita atômica de `persona.json`; Avatar Control Protocol depois do MVP de presença.
 4. **F7 — ações no PC** com allowlist, confirmação e limites que a persona não pode alterar.
 5. **ADR de licença do código e nome definitivo** (I.A ainda é provisório).

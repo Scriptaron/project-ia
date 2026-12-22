@@ -9,6 +9,19 @@ export function chatSendStream(
   return invoke<string>("chat_send_stream", { text, onEvent: channel });
 }
 
+export interface ConversationLine {
+  role: string;
+  text: string;
+}
+
+export function conversationGet(): Promise<ConversationLine[]> {
+  return invoke<ConversationLine[]>("conversation_get");
+}
+
+export function conversationClear(): Promise<void> {
+  return invoke<void>("conversation_clear");
+}
+
 export interface Persona {
   id: string;
   name: string;

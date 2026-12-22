@@ -347,6 +347,12 @@ input:focus-visible {
   flex-shrink: 0;
 }
 
+.clear-error {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 8px;
+  color: var(--copper);
+}
+
 .chat-title {
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
   font-size: 8.5px;

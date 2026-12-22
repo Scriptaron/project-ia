@@ -11,10 +11,11 @@ pub mod domain;
 pub mod infra;
 pub mod state;
 
-use crate::domain::conversation::Conversation;
+use crate::domain::conversation::ConversationStore;
 use crate::domain::settings::{SettingsStore, resolve_model};
 use crate::infra::json_persona::JsonPersonaStore;
 use crate::infra::ollama::OllamaProvider;
+use crate::infra::sqlite_conversation::SqliteConversation;
 use crate::infra::sqlite_settings::SqliteSettings;
 use crate::state::AppState;
 use tokio::sync::Mutex;
@@ -218,13 +219,19 @@ pub fn run() {
                 }
             }
             let provider = OllamaProvider::new(model);
+            let conversation_store = Arc::new(
+                SqliteConversation::new(dir.join("settings.db"))
+                    .expect("não consegui abrir o histórico de conversa"),
+            );
+            let conversation = conversation_store.load().unwrap_or_default();
             let hud_active = Arc::new(AtomicBool::new(false));
             app.manage(AppState {
                 store: Arc::new(store),
                 provider: Arc::new(provider),
-                conversation: Mutex::new(Conversation::default()),
+                conversation: Mutex::new(conversation),
                 persona: Arc::new(JsonPersonaStore::new(dir.join("persona.json"))),
                 hud_active: Arc::clone(&hud_active),
+                conversation_store,
             });
             spawn_click_through_watcher(app.handle().clone(), hud_active);
             Ok(())
@@ -237,6 +244,8 @@ pub fn run() {
             commands::settings::settings_get,
             commands::chat::chat_send_stream,
             commands::settings::settings_set,
+            commands::conversation::conversation_get,
+            commands::conversation::conversation_clear,
             set_hud_active
         ])
         .run(tauri::generate_context!())

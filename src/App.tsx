@@ -3,6 +3,8 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import {
   chatSendStream,
+  conversationClear,
+  conversationGet,
   personaGet,
   settingsGet,
   settingsSet,
@@ -107,6 +109,8 @@ function App() {
   const [glitchBurst, setGlitchBurst] = useState(false);
   const [poseShift, setPoseShift] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [clearError, setClearError] = useState("");
   const [tokens, setTokens] = useState(0);
   const [persona, setPersona] = useState<Persona | null>(null);
   const [settings, setSettings] = useState<Settings | null>(null);
@@ -138,23 +142,43 @@ function App() {
 
   // ── startup ──────────────────────────────────────────────────────────────
   useEffect(() => {
-    personaGet()
-      .then((loaded) => {
+    void (async () => {
+      let stored: Awaited<ReturnType<typeof conversationGet>> = [];
+      try {
+        stored = await conversationGet();
+      } catch {
+        // Banco sem histórico ainda é uma primeira execução válida.
+      }
+      if (stored.length) {
+        const restored = stored.map((line) => ({
+          id: nextId.current++,
+          role: (line.role === "user" ? "user" : "assistant") as ChatLine["role"],
+          text: line.text,
+        }));
+        setLines((prev) => [...restored, ...prev]);
+      }
+
+      try {
+        const loaded = await personaGet();
         setPersona(loaded);
-        setLines((prev) =>
-          prev.length
-            ? prev
-            : [{ id: nextId.current++, role: "assistant", text: loaded.greeting }],
-        );
-      })
-      .catch((error: unknown) => {
+        if (!stored.length) {
+          setLines((prev) =>
+            prev.length
+              ? prev
+              : [{ id: nextId.current++, role: "assistant", text: loaded.greeting }],
+          );
+        }
+      } catch (error: unknown) {
         setFailed(true);
-        setLines([{
+        setLines((prev) => [...prev, {
           id: nextId.current++,
           role: "assistant",
           text: `erro ao ler persona: ${String(error)}`,
         }]);
-      });
+      } finally {
+        setReady(true);
+      }
+    })();
 
     settingsGet()
       .then((loaded) => { setSettings(loaded); setModelDraft(loaded.model); })
@@ -265,6 +289,16 @@ function App() {
     void settingsSet(next).then(() => setSettings(next)).catch(() => {});
   }
 
+  function clearConversation() {
+    void conversationClear()
+      .then(() => {
+        setLines([]);
+        setFailed(false);
+        setClearError("");
+      })
+      .catch((error: unknown) => setClearError(String(error)));
+  }
+
   function toggleMode() {
     const next: Mode = mode === "glyph" ? "panel" : "glyph";
     setMode(next);
@@ -348,7 +382,7 @@ function App() {
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(); } }}
-        disabled={busy}
+        disabled={busy || !ready}
         placeholder="fale com o Nextrap…"
         aria-label="Mensagem"
         autoComplete="off"
@@ -362,7 +396,7 @@ function App() {
         type="button"
         className="send"
         onClick={() => void send()}
-        disabled={busy || !draft.trim()}
+        disabled={busy || !ready || !draft.trim()}
         aria-label="Enviar"
       >
         ↑
@@ -423,6 +457,16 @@ function App() {
           {/* cabeçalho do chat */}
           <div className="chat-header">
             <span className="chat-title">conversa</span>
+            <button
+              type="button"
+              className="ghost compact"
+              onClick={clearConversation}
+              disabled={busy || !ready}
+              aria-label="Limpar conversa"
+            >
+              limpar
+            </button>
+            {clearError && <span className="clear-error">{clearError}</span>}
             {mode === "panel" && (
               <label className="model-label" title="Reinicie para aplicar">
                 <span>modelo</span>

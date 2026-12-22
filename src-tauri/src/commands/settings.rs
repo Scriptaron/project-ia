@@ -29,7 +29,7 @@ pub fn settings_set(state: tauri::State<'_, AppState>, settings: Settings) -> Re
 #[cfg(test)]
 mod tests {
     use super::{settings_get_impl, settings_set_impl};
-    use crate::domain::conversation::{Conversation, Message};
+    use crate::domain::conversation::{Conversation, ConversationStore, Message};
     use crate::domain::persona::{Persona, PersonaStore};
     use crate::domain::provider::{AiProvider, ProviderError};
     use crate::domain::settings::{Settings, SettingsStore, StoreError};
@@ -46,6 +46,22 @@ mod tests {
         }
 
         fn save(&self, _persona: &Persona) -> Result<(), StoreError> {
+            Ok(())
+        }
+    }
+
+    struct FakeConversationStore;
+
+    impl ConversationStore for FakeConversationStore {
+        fn load(&self) -> Result<Conversation, StoreError> {
+            Ok(Conversation::default())
+        }
+
+        fn append(&self, _message: &Message) -> Result<(), StoreError> {
+            Ok(())
+        }
+
+        fn clear(&self) -> Result<(), StoreError> {
             Ok(())
         }
     }
@@ -93,6 +109,7 @@ mod tests {
             conversation: AsyncMutex::new(Conversation::default()),
             persona: Arc::new(FakePersonaStore),
             hud_active: Arc::new(std::sync::atomic::AtomicBool::new(false)),
+            conversation_store: Arc::new(FakeConversationStore),
         }
     }
 

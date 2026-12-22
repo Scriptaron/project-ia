@@ -33,7 +33,7 @@ pub fn persona_set(state: tauri::State<'_, AppState>, persona: Persona) -> Resul
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::domain::conversation::Conversation;
+    use crate::domain::conversation::{Conversation, ConversationStore, Message};
     use crate::domain::persona::{Persona, PersonaStore};
     use crate::domain::provider::{AiProvider, ProviderError};
     use crate::domain::settings::{Settings, SettingsStore, StoreError};
@@ -80,6 +80,22 @@ mod tests {
         }
     }
 
+    struct FakeConversationStore;
+
+    impl ConversationStore for FakeConversationStore {
+        fn load(&self) -> Result<Conversation, StoreError> {
+            Ok(Conversation::default())
+        }
+
+        fn append(&self, _message: &Message) -> Result<(), StoreError> {
+            Ok(())
+        }
+
+        fn clear(&self) -> Result<(), StoreError> {
+            Ok(())
+        }
+    }
+
     fn app_state(persona: Arc<dyn PersonaStore>) -> AppState {
         AppState {
             store: Arc::new(FakeSettingsStore),
@@ -87,6 +103,7 @@ mod tests {
             conversation: tokio::sync::Mutex::new(Conversation::default()),
             persona,
             hud_active: Arc::new(std::sync::atomic::AtomicBool::new(false)),
+            conversation_store: Arc::new(FakeConversationStore),
         }
     }
 
