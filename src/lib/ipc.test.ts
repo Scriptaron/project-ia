@@ -11,6 +11,8 @@ import { invoke } from "@tauri-apps/api/core";
 import {
   chatSend,
   chatSendStream,
+  conversationClear,
+  conversationGet,
   personaGet,
   personaSet,
   ping,
@@ -21,6 +23,24 @@ import {
 const mockedInvoke = vi.mocked(invoke);
 
 beforeEach(() => mockedInvoke.mockReset());
+
+describe("conversation", () => {
+  it("get returns stored lines with role and text", async () => {
+    const lines = [
+      { role: "user", text: "oi" },
+      { role: "assistant", text: "olá" },
+    ];
+    mockedInvoke.mockResolvedValue(lines);
+
+    await expect(conversationGet()).resolves.toEqual(lines);
+    expect(mockedInvoke).toHaveBeenCalledWith("conversation_get");
+  });
+
+  it("clear invokes the command", async () => {
+    await conversationClear();
+    expect(mockedInvoke).toHaveBeenCalledWith("conversation_clear");
+  });
+});
 
 describe("ipc", () => {
   it("ping resolves to pong", async () => {

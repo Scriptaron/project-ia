@@ -3,6 +3,8 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import {
   chatSendStream,
+  conversationClear,
+  conversationGet,
   personaGet,
   settingsGet,
   settingsSet,
@@ -138,23 +140,40 @@ function App() {
 
   // ── startup ──────────────────────────────────────────────────────────────
   useEffect(() => {
-    personaGet()
-      .then((loaded) => {
+    void (async () => {
+      let stored: Awaited<ReturnType<typeof conversationGet>> = [];
+      try {
+        stored = await conversationGet();
+      } catch {
+        // Banco sem histórico ainda é uma primeira execução válida.
+      }
+      if (stored.length) {
+        setLines(stored.map((line) => ({
+          id: nextId.current++,
+          role: line.role === "user" ? "user" : "assistant",
+          text: line.text,
+        })));
+      }
+
+      try {
+        const loaded = await personaGet();
         setPersona(loaded);
-        setLines((prev) =>
-          prev.length
-            ? prev
-            : [{ id: nextId.current++, role: "assistant", text: loaded.greeting }],
-        );
-      })
-      .catch((error: unknown) => {
+        if (!stored.length) {
+          setLines((prev) =>
+            prev.length
+              ? prev
+              : [{ id: nextId.current++, role: "assistant", text: loaded.greeting }],
+          );
+        }
+      } catch (error: unknown) {
         setFailed(true);
         setLines([{
           id: nextId.current++,
           role: "assistant",
           text: `erro ao ler persona: ${String(error)}`,
         }]);
-      });
+      }
+    })();
 
     settingsGet()
       .then((loaded) => { setSettings(loaded); setModelDraft(loaded.model); })
@@ -263,6 +282,15 @@ function App() {
     if (!settings || !model || model === settings.model) return;
     const next = { ...settings, model };
     void settingsSet(next).then(() => setSettings(next)).catch(() => {});
+  }
+
+  function clearConversation() {
+    void conversationClear()
+      .then(() => {
+        setLines([]);
+        setFailed(false);
+      })
+      .catch(() => {});
   }
 
   function toggleMode() {
@@ -423,6 +451,14 @@ function App() {
           {/* cabeçalho do chat */}
           <div className="chat-header">
             <span className="chat-title">conversa</span>
+            <button
+              type="button"
+              className="ghost compact"
+              onClick={clearConversation}
+              aria-label="Limpar conversa"
+            >
+              limpar
+            </button>
             {mode === "panel" && (
               <label className="model-label" title="Reinicie para aplicar">
                 <span>modelo</span>
