@@ -3,6 +3,7 @@ use crate::domain::persona::PersonaStore;
 use crate::domain::provider::AiProvider;
 use crate::domain::settings::SettingsStore;
 use std::sync::Arc;
+use std::sync::atomic::AtomicBool;
 use tokio::sync::Mutex;
 
 pub struct AppState {
@@ -10,4 +11,5 @@ pub struct AppState {
     pub provider: Arc<dyn AiProvider>,
     pub conversation: Mutex<Conversation>,
     pub persona: Arc<dyn PersonaStore>,
+    pub hud_active: Arc<AtomicBool>,
 }

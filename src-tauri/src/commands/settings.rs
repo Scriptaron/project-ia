@@ -92,6 +92,7 @@ mod tests {
             provider: Arc::new(NoopProvider),
             conversation: AsyncMutex::new(Conversation::default()),
             persona: Arc::new(FakePersonaStore),
+            hud_active: Arc::new(std::sync::atomic::AtomicBool::new(false)),
         }
     }
 

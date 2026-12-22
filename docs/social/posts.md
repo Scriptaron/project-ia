@@ -215,3 +215,47 @@ Escrevi os testes antes de cada parte: store de persona, injeção do `system`, 
 O smoke visual ficou preso: o Smart App Control do Windows passou a bloquear os executáveis recém-gerados pelo Cargo. Não há detecção de ameaça no Defender e os binários são apenas não assinados. Não mexi na configuração de segurança — prefiro decidir isso com calma. O código compila; falta ver na janela.
 
 Quando vocês lidam com política de segurança do sistema durante o desenvolvimento, aceitam exceção local ou preferem esperar?
+
+## 2026-20-12 — Nextrap ganha corpo
+
+Mudei de ideia no meio do caminho: o companheiro agora é o Nextrap, personagem original que eu mesmo desenhei. Não é mais um dispositivo nem um glifo — é um robô com olhos verdes em espiral, terno escuro e detalhes cobre.
+
+Recebi 9 PNGs do autor: 6 poses e 3 variações de boca. As bocas vieram como retratos completos, não como camadas. Escrevi um script em Pillow que compara cada retrato com a pose neutra e extrai só os pixels que mudaram dentro da região da boca. Testei a extração verificando que o alpha fica contido na área certa e que recompor o overlay sobre a base reproduz o original com média de erro abaixo de 4/255.
+
+O pacote tem manifesto com âncora, bounds e SHA-256 — ideia que estudei do CapriCore, sem copiar nada dele. As funções que escolhem pose e nível de boca são puras e testadas; o terminal da F6.1 agora aparece sobre o corpo do personagem, e a boca muda enquanto os tokens chegam.
+
+Tudo verde: testes Rust, 17 testes de frontend, build, e os dois scripts Python. O smoke visual ficou preso de novo no Smart App Control: um binário recém-compilado foi bloqueado com `4551`. Vou decidir isso com calma antes de mexer em segurança.
+
+Vocês já perderam tempo por um bloqueio de sistema operacional que não era erro do código?
+
+Depois da revisão, o glyph mudou: em vez de tentar chatar dentro de 220×260, ele agora mostra só o Nextrap, o chip de presença e a última fala resumida numa bolha curta. O chat completo continua no painel. A licença dos assets foi confirmada como MIT, separada da licença do código.
+
+Aprendi com o revisor que "manifest verificado" não pode ser decorativo: o `manifest.json` agora resolve os arquivos em runtime e o comando `test:all` roda frontend e os dois scripts Python juntos.
+
+## 2026-21-12 — O que o CapriCore me ensinou sobre apresentação
+
+Usei o Antigravity para pesquisar o CapriCore e gerar os modelos do Nextrap. O que encontrei nos docs dele mudou a direção do projeto.
+
+O Capri não é um painel de chat com um personagem ao lado. O personagem é a janela. A resposta aparece como fala curta perto dele, o campo de entrada é uma linha discreta, e o histórico completo só abre quando você pede. A janela é transparente, e as áreas vazias deixam o clique passar para o desktop.
+
+A nossa tela estava fazendo o contrário: um retângulo grande com o histórico, o Nextrap reduzido a um quadro. Invertemos a hierarquia. Ele agora preenche a janela; a fala sai numa bolha com ponteiro junto ao rosto; o prompt fica sempre visível; o histórico virou um botão.
+
+A nova rodada foi além: pacote v0 com expressões, piscadas, direções do olhar, poses de desktop, notas musicais e estados como pensando, dormindo e carinho. Também chegou o click-through: quando o HUD não está ativo, os cantos transparentes deixam clicar no que estiver atrás; ao abrir a conversa, a janela volta a capturar o mouse. O tray agora mostra/oculta, e fechar a janela apenas a esconde.
+
+O que ficou para a próxima: o retângulo da janela ainda aparecia contra o papel de parede. Já configurei `shadow: false` e `skipTaskbar`; falta conferir na tela. Os assets v0 e as mudanças de janela ainda estão sem commit, e o `cargo fmt --check` apontou diferença de formatação nos testes do Rust. Nada disso é erro de lógica — é checklist de fechamento.
+
+Testes de novo: 45 no Vitest, `cargo test` verde, build verde. O visual é o que manda num companion; código que passa no teste pode ainda parecer errado.
+
+Vocês já perceberam que a sensação de "companheiro" vem mais da hierarquia visual do que da quantidade de animação?
+
+## 2026-21-12 — Limpeza depois da apresentação
+
+Depois da postagem, fechei a migração: removi o pacote v1 e deixei somente o v0. Cada pacote tem sua própria licença MIT, separada do código, para não misturar direitos de arte com direitos de software.
+
+Dois detalhes que só aparecem quando você integra de verdade: os PNGs foram otimizados para 512 px e os hashes do manifesto ficaram desatualizados — recalculei só os hashes, sem rodar o gerador, que ainda usa coordenadas de 2048 px. E a zona de click-through estava chutando 26%–74% da largura; agora ela vem dos `visibleBounds` do próprio manifesto v0, com teste que falhou antes da mudança e passou depois.
+
+`cargo fmt --check` também tinha diferenças nos testes do Rust. Formatado.
+
+Tudo verde: 45 testes de frontend, 3 do manifesto, 50 no Rust, build ok. A janela com `shadow: false` ainda precisa da conferência final na tela.
+
+Qual é a limpeza que vocês sempre adiam até o projeto quase pronto?
