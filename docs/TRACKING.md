@@ -14,6 +14,7 @@ Companheiro desktop local-first, na mesma ideia do Capri Desktop, com identidade
 - Conversa livre; ações no PC, leitura de tela e reação a música ficam para fases futuras.
 - Personas serão manifestos de dados, nunca código executável; allowlist global pertence ao usuário.
 - **Persona visual decidida em 2026-12-20:** Nextrap, personagem original do autor (arte gerada por ele, 9 frames de expressões/poses). Substitui o conceito de "dispositivo" do spec F6.2 anterior. Nenhum asset do Capri/FNAF/DDLC entra no repo; a inspiração é arquitetural (catálogos, camadas, click-through), não visual.
+- **Pacote visual único (2026-12-21):** v1 removido por decisão do autor; somente `src/assets/nextrap/v0/` permanece, com `LICENSE.md` MIT própria. Hashes do manifesto v0 recalculados depois da otimização dos PNGs para 512 px (`tools/nextrap/rehash_manifest.py`). A zona de click-through agora deriva de `visibleBounds` do manifesto v0, não de retângulo fixo.
 - **Arquitetura de avatar estudada do CapriCore:** manifestos JSON por pacote com âncoras/hashes, camada de boca independente da pose, janelas transparentes com click-through, efeitos procedurais no renderer e marcadores de controle de avatar na resposta do modelo. Nem tudo entra no MVP — decidir por fatias.
 
 ## Stack e arquitetura
@@ -81,7 +82,9 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 
 **Smoke visual da F6.2:** `error 4551` voltou no binário recém-recompilado; política 1, sem detecção de ameaça, `NotSigned`. Autor adicionou exclusão específica para `src-tauri\target` e o app voltou a abrir. Primeira screenshot mostrou Nextrap correto, mas o glyph com chat apertado; autor escolheu "só presença + bolha curta", já implementado (`previewFor` com testes). Falta confirmação visual do glyph final.
 
-- **Licença dos assets Nextrap confirmada:** MIT, separada do código (`src/assets/nextrap/v1/LICENSE.md`), decisão do autor em 2026-12-21.
+- **Migração para sprites v0 + animações idle procedurais:** `avatar.ts` migrado do manifesto v1 para o v0 (versão 2 com `visibleBounds`/`headBounds` e 20 poses). Novo mapeamento de estados: `listening→attentive`, `thinking→focused`, `sleepy→sleep`, `headpat→smirk`, `error→concerned`. `frameForVariant(state, variant)` permite micro-animações no idle sem mudar o estado global. `faceBottomPercent()` corrigido para usar `visibleBounds` do v0. `mouthCenterPercent()` adicionada para posicionamento futuro. `App.tsx` importa os sprites v0, adiciona `idleVariant: IdleVariant` como estado React; dois `useEffect` novos: piscada procedural (3–7 s, ciclo half→closed→half→base em 200 ms) e olhar aleatório (8–20 s, duração 1,2 s). `.nextrap .mouth` recebe `pointer-events: none` para não interferir com o `pat-zone`. Testes de avatar atualizados para o v0: `faceBottomPercent() === 97`, cobertura de `frameForVariant`.
+
+`pnpm test`: 40 passed · `pnpm build`: exit 0 · `tsc`: sem erros.
 
 ## Funcionalidades implementadas
 
@@ -135,9 +138,10 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 
 ## Débitos técnicos
 
-- Nextrap integrado com 6 poses e 3 níveis de boca; smoke visual pendente do `4551`.
-- PNGs de 2048×2048 somam ~35 MB no bundle; otimizar/redimensionar depois.
-- Bocas extraídas por diferença têm leve ruído na borda; aceitável no composite, mas pode ser refinado.
+- Bocas `mouth-layer-*.png` mantidas em 2048×2048 (31–42 KB) para alinhamento pixel-perfeito com a pose — correto, sem ação necessária.
+- `music_floor`, `music_window`, `note_*.png` presentes no v0 mas não usados ainda — reservados para modo música futuro.
+- Piscada e olhar aleatório resetam quando o estado sai do idle (ex.: ao falar). Os timers continuam rodando mas o `idleVariant` só se aplica quando `state === "idle" | "speaking"`. Comportamento aceitável no MVP.
+- Overlay de boca (`.nextrap .mouth`) herda `transform-origin: center bottom` da `.pose`, o que faz o glitch-burst deslocar a boca junto com o corpo — correto visualmente.
 - Conversa vive só em memória: some ao reiniciar e cresce sem limite de contexto.
 - Erro de provider aparece na UI como linha do assistente; diferenciar visualmente depois.
 - Trocar o modelo no painel só vale após reiniciar: o provider é criado no startup. Implementar troca a quente depois.

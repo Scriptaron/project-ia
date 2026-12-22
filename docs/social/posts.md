@@ -247,3 +247,15 @@ O que ficou para a próxima: o retângulo da janela ainda aparecia contra o pape
 Testes de novo: 45 no Vitest, `cargo test` verde, build verde. O visual é o que manda num companion; código que passa no teste pode ainda parecer errado.
 
 Vocês já perceberam que a sensação de "companheiro" vem mais da hierarquia visual do que da quantidade de animação?
+
+## 2026-21-12 — Limpeza depois da apresentação
+
+Depois da postagem, fechei a migração: removi o pacote v1 e deixei somente o v0. Cada pacote tem sua própria licença MIT, separada do código, para não misturar direitos de arte com direitos de software.
+
+Dois detalhes que só aparecem quando você integra de verdade: os PNGs foram otimizados para 512 px e os hashes do manifesto ficaram desatualizados — recalculei só os hashes, sem rodar o gerador, que ainda usa coordenadas de 2048 px. E a zona de click-through estava chutando 26%–74% da largura; agora ela vem dos `visibleBounds` do próprio manifesto v0, com teste que falhou antes da mudança e passou depois.
+
+`cargo fmt --check` também tinha diferenças nos testes do Rust. Formatado.
+
+Tudo verde: 45 testes de frontend, 3 do manifesto, 50 no Rust, build ok. A janela com `shadow: false` ainda precisa da conferência final na tela.
+
+Qual é a limpeza que vocês sempre adiam até o projeto quase pronto?

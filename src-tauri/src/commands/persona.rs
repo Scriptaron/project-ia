@@ -86,6 +86,7 @@ mod tests {
             provider: Arc::new(NoopProvider),
             conversation: tokio::sync::Mutex::new(Conversation::default()),
             persona,
+            hud_active: Arc::new(std::sync::atomic::AtomicBool::new(false)),
         }
     }
 

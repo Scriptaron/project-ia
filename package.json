@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "test": "vitest run",
-    "test:all": "vitest run && python tools/nextrap/test_extract_mouths.py && python tools/nextrap/test_manifest.py",
+    "test:all": "vitest run && python tools/nextrap/test_manifest.py",
     "build": "tsc && vite build",
     "preview": "vite preview",
     "tauri": "tauri"

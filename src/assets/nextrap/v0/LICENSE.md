@@ -1,6 +1,6 @@
 # Licença dos assets — Nextrap
 
-Os arquivos de arte nesta pasta (`src/assets/nextrap/v1/`) são criações originais do autor do projeto I.A e não reutilizam arte, personagens, nomes, falas ou animações de terceiros.
+Os arquivos de arte nesta pasta (`src/assets/nextrap/v0/`) são criações originais do autor do projeto I.A e não reutilizam arte, personagens, nomes, falas ou animações de terceiros.
 
 Copyright (c) 2026 Aaron (GitHub: Scriptaron)
 
@@ -12,4 +12,4 @@ O SOFTWARE É FORNECIDO "COMO ESTÁ", SEM GARANTIA DE QUALQUER TIPO, EXPRESSA OU
 
 ---
 
-Esta licença cobre **apenas os assets visuais do Nextrap** nesta pasta. O código-fonte do projeto segue licença própria, a definir em ADR separado. O autor pode substituir esta licença antes de qualquer distribuição pública, desde que os termos sejam tornados explícitos no repositório.
+Esta licença cobre **apenas os assets visuais do Nextrap** nesta pasta. O código-fonte do projeto segue licença própria, a definir em ADR separado.
