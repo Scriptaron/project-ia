@@ -231,3 +231,19 @@ Vocês já perderam tempo por um bloqueio de sistema operacional que não era er
 Depois da revisão, o glyph mudou: em vez de tentar chatar dentro de 220×260, ele agora mostra só o Nextrap, o chip de presença e a última fala resumida numa bolha curta. O chat completo continua no painel. A licença dos assets foi confirmada como MIT, separada da licença do código.
 
 Aprendi com o revisor que "manifest verificado" não pode ser decorativo: o `manifest.json` agora resolve os arquivos em runtime e o comando `test:all` roda frontend e os dois scripts Python juntos.
+
+## 2026-21-12 — O que o CapriCore me ensinou sobre apresentação
+
+Usei o Antigravity para pesquisar o CapriCore e gerar os modelos do Nextrap. O que encontrei nos docs dele mudou a direção do projeto.
+
+O Capri não é um painel de chat com um personagem ao lado. O personagem é a janela. A resposta aparece como fala curta perto dele, o campo de entrada é uma linha discreta, e o histórico completo só abre quando você pede. A janela é transparente, e as áreas vazias deixam o clique passar para o desktop.
+
+A nossa tela estava fazendo o contrário: um retângulo grande com o histórico, o Nextrap reduzido a um quadro. Invertemos a hierarquia. Ele agora preenche a janela; a fala sai numa bolha com ponteiro junto ao rosto; o prompt fica sempre visível; o histórico virou um botão.
+
+A nova rodada foi além: pacote v0 com expressões, piscadas, direções do olhar, poses de desktop, notas musicais e estados como pensando, dormindo e carinho. Também chegou o click-through: quando o HUD não está ativo, os cantos transparentes deixam clicar no que estiver atrás; ao abrir a conversa, a janela volta a capturar o mouse. O tray agora mostra/oculta, e fechar a janela apenas a esconde.
+
+O que ficou para a próxima: o retângulo da janela ainda aparecia contra o papel de parede. Já configurei `shadow: false` e `skipTaskbar`; falta conferir na tela. Os assets v0 e as mudanças de janela ainda estão sem commit, e o `cargo fmt --check` apontou diferença de formatação nos testes do Rust. Nada disso é erro de lógica — é checklist de fechamento.
+
+Testes de novo: 45 no Vitest, `cargo test` verde, build verde. O visual é o que manda num companion; código que passa no teste pode ainda parecer errado.
+
+Vocês já perceberam que a sensação de "companheiro" vem mais da hierarquia visual do que da quantidade de animação?
