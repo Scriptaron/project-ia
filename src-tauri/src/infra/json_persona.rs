@@ -39,7 +39,16 @@ impl PersonaStore for JsonPersonaStore {
         }
         let text =
             serde_json::to_string_pretty(persona).map_err(|e| StoreError::Decode(e.to_string()))?;
-        std::fs::write(&self.path, text).map_err(|e| StoreError::Io(e.to_string()))
+        let temp = self.path.with_extension("json.tmp");
+        if let Err(error) = std::fs::write(&temp, text) {
+            let _ = std::fs::remove_file(&temp);
+            return Err(StoreError::Io(error.to_string()));
+        }
+        if let Err(error) = std::fs::rename(&temp, &self.path) {
+            let _ = std::fs::remove_file(&temp);
+            return Err(StoreError::Io(error.to_string()));
+        }
+        Ok(())
     }
 }
 
@@ -103,6 +112,17 @@ mod tests {
         let store = JsonPersonaStore::new(path);
 
         assert_eq!(store.load().unwrap().name, Persona::default().name);
+    }
+
+    #[test]
+    fn save_leaves_no_temp_file() {
+        let path = temp_path("atomic");
+        let store = JsonPersonaStore::new(path.clone());
+
+        store.save(&Persona::default()).unwrap();
+
+        assert!(path.exists());
+        assert!(!path.with_extension("json.tmp").exists());
     }
 
     #[test]
