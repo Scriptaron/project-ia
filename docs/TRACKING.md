@@ -90,6 +90,10 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 
 `cargo test`: 65 passed · `pnpm test`: 47 passed · `pnpm build`: exit 0.
 
+- **Evolução da persona:** `tone` composto no prompt `system` junto de `instructions`, escrita atômica de `persona.json` (temp+rename) e formulário de edição em "conversa". Smoke: nome e tom editados e gravados; UTF-8 do `persona.json` local corrigido.
+
+`cargo test`: 71 passed · `pnpm test`: 47 passed · `pnpm build`: exit 0.
+
 ## Funcionalidades implementadas
 
 - Domínio de configurações com valores padrão (`always_on_top: true`, `start_minimized: false`).
@@ -145,6 +149,8 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 
 - Bocas `mouth-layer-*.png` mantidas em 2048×2048 (31–42 KB) para alinhamento pixel-perfeito com a pose — correto, sem ação necessária.
 - `music_floor`, `music_window`, `note_*.png` presentes no v0 mas não usados ainda — reservados para modo música futuro.
+- `persona.json` do `app_data_dir` pode ter acentos corrompidos (`U+FFFD`) se editado por ferramenta com encoding errado; teste `roundtrip_preserves_utf8_accents` protege o store, mas a UI não revalida o texto salvo.
+- Escrita de `persona.json` sem `fsync` antes do rename e com nome fixo de `.tmp`: aceitável com um único formulário e comando síncrono; hardening opcional.
 - Piscada e olhar aleatório resetam quando o estado sai do idle (ex.: ao falar). Os timers continuam rodando mas o `idleVariant` só se aplica quando `state === "idle" | "speaking"`. Comportamento aceitável no MVP.
 - Overlay de boca (`.nextrap .mouth`) herda `transform-origin: center bottom` da `.pose`, o que faz o glitch-burst deslocar a boca junto com o corpo — correto visualmente.
 - Conversa persistida em SQLite com limite de 50 mensagens (teto também em memória); smoke validado em 2026-12-22 (gravação, restauração após reinício e botão limpar). Revisão corrigiu corrida do "limpar" com turno em andamento, falha ao salvar resposta e erro de persona.

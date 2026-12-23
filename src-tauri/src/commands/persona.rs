@@ -133,5 +133,6 @@ mod tests {
         };
 
         assert!(persona_set_impl(&state, invalid).is_err());
+        assert_eq!(persona_get_impl(&state).unwrap().name, "I.A");
     }
 }

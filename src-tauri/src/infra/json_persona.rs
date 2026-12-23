@@ -39,7 +39,16 @@ impl PersonaStore for JsonPersonaStore {
         }
         let text =
             serde_json::to_string_pretty(persona).map_err(|e| StoreError::Decode(e.to_string()))?;
-        std::fs::write(&self.path, text).map_err(|e| StoreError::Io(e.to_string()))
+        let temp = self.path.with_extension("json.tmp");
+        if let Err(error) = std::fs::write(&temp, text) {
+            let _ = std::fs::remove_file(&temp);
+            return Err(StoreError::Io(error.to_string()));
+        }
+        if let Err(error) = std::fs::rename(&temp, &self.path) {
+            let _ = std::fs::remove_file(&temp);
+            return Err(StoreError::Io(error.to_string()));
+        }
+        Ok(())
     }
 }
 
@@ -103,6 +112,77 @@ mod tests {
         let store = JsonPersonaStore::new(path);
 
         assert_eq!(store.load().unwrap().name, Persona::default().name);
+    }
+
+    #[test]
+    fn save_leaves_no_temp_file() {
+        let path = temp_path("atomic");
+        let store = JsonPersonaStore::new(path.clone());
+
+        store.save(&Persona::default()).unwrap();
+
+        assert!(path.exists());
+        assert!(!path.with_extension("json.tmp").exists());
+    }
+
+    #[test]
+    fn roundtrip_preserves_utf8_accents() {
+        let path = temp_path("utf8");
+        let store = JsonPersonaStore::new(path);
+        let wanted = Persona {
+            instructions: "Você é o I.A. Responda em português.".into(),
+            ..Persona::default()
+        };
+
+        store.save(&wanted).unwrap();
+
+        let loaded = store.load().unwrap();
+        assert_eq!(loaded.instructions, wanted.instructions);
+        assert!(!loaded.instructions.contains(char::REPLACEMENT_CHARACTER));
+    }
+
+    #[test]
+    fn save_overwrites_existing_manifest() {
+        let path = temp_path("overwrite");
+        let store = JsonPersonaStore::new(path.clone());
+        let first = Persona {
+            name: "Primeiro".into(),
+            ..Persona::default()
+        };
+        let second = Persona {
+            name: "Segundo".into(),
+            ..Persona::default()
+        };
+
+        store.save(&first).unwrap();
+        store.save(&second).unwrap();
+
+        assert_eq!(store.load().unwrap().name, "Segundo");
+        assert!(!path.with_extension("json.tmp").exists());
+    }
+
+    #[test]
+    fn failed_rename_leaves_no_temp_and_keeps_original() {
+        let path = temp_path("failed-rename");
+        let store = JsonPersonaStore::new(path.clone());
+        let temp = path.with_extension("json.tmp");
+        let original = Persona {
+            name: "Original".into(),
+            ..Persona::default()
+        };
+        store.save(&original).unwrap();
+
+        // Substitui o destino por diretório: rename falha no Windows.
+        std::fs::remove_file(&path).unwrap();
+        std::fs::create_dir(&path).unwrap();
+
+        let updated = Persona {
+            name: "Novo".into(),
+            ..Persona::default()
+        };
+        assert!(store.save(&updated).is_err());
+        assert!(!temp.exists());
+        assert!(path.is_dir());
     }
 
     #[test]

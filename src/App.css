@@ -353,6 +353,38 @@ input:focus-visible {
   color: var(--copper);
 }
 
+.persona-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line-soft);
+  flex-shrink: 0;
+}
+
+.persona-form label {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 8.5px;
+  color: var(--muted);
+}
+
+.persona-form input,
+.persona-form textarea {
+  flex: 1;
+  min-width: 0;
+  padding: 3px 5px;
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  background: rgba(20, 18, 15, 0.9);
+  color: var(--paper);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 9.5px;
+  resize: vertical;
+}
+
 .chat-title {
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
   font-size: 8.5px;
