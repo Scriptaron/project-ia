@@ -94,6 +94,10 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 
 `cargo test`: 71 passed · `pnpm test`: 47 passed · `pnpm build`: exit 0.
 
+- **F7.1 — leitura autorizada de arquivo:** botão `+` no prompt abre diálogo nativo, confirmação mostra caminho completo antes de ler, `FileGuard` no domínio limita a 256 KiB e bloqueia nomes sensíveis, `file_read` registra só o caminho em `ia.log`, conteúdo anexado à mensagem com `[arquivo: nome]`. Smoke validado em 2026-12-23.
+
+`cargo test`: 78 passed · `pnpm test`: 49 passed · `pnpm build`: exit 0.
+
 ## Funcionalidades implementadas
 
 - Domínio de configurações com valores padrão (`always_on_top: true`, `start_minimized: false`).
@@ -169,9 +173,10 @@ Camadas: UI React → comandos IPC → serviços de aplicação → domínio pur
 
 ## Próximas tarefas
 
-1. **Push de `master`** — 9 commits locais ainda não publicados no remoto.
-- Arrastar a janela: validado em 2026-12-22 — barra com `data-tauri-drag-region` e capability `allow-start-dragging`; teste `title_bar_area_is_interactive_for_dragging` prova que a barra não cai no click-through (topo do sprite em 11,5 px na janela de 320). Nenhuma mudança de comportamento necessária.
-2. **Evolução da persona:** consumir `tone` no prompt, UI para trocar persona, escrita atômica de `persona.json`; Avatar Control Protocol depois do MVP de presença.
-4. **F7 — ações no PC** com allowlist, confirmação e limites que a persona não pode alterar.
-5. **ADR de licença do código e nome definitivo** (I.A ainda é provisório).
+- Arrastar a janela: validado em 2026-12-22 — barra com `data-tauri-drag-region` e capability `allow-start-dragging`; teste `title_bar_area_is_interactive_for_dragging` prova que a barra não cai no click-through (topo do sprite em 11,5 px na janela de 320).
+- Evolução da persona: concluída e mesclada em 2026-12-23 (`tone` no prompt, escrita atômica, formulário).
+- F7.1 leitura autorizada de arquivo: concluída e validada em 2026-12-23 — `FileGuard`, limite 256 KiB, bloqueio de nomes sensíveis, confirmação por caminho, log só do caminho.
+
+1. **F7.2 — allowlist persistente de pastas e tool-calling** com confirmação, se o autor quiser que o modelo solicite leituras.
+2. **ADR de licença do código e nome definitivo** (I.A ainda é provisório).
 6. **Desafogar o C** (suspenso por decisão do autor): mover `src-tauri/target` (18,06 GB) para o D. Tentativa cancelada e revertida com sucesso; retomar só se você pedir.

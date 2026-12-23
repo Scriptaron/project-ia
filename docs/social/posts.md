@@ -291,3 +291,15 @@ Também ganhou um formulário simples dentro de "conversa": nome, saudação, to
 No smoke, apareceu um detalhe que nenhum teste pegou: o `persona.json` no `app_data_dir` tinha acentos corrompidos (`U+FFFD`). O default no código estava correto em UTF-8, mas o arquivo já existia com caracteres perdidos. Corrigi o arquivo local e adicionei teste de round-trip com acentos. Às vezes o bug não está no código — está no estado que ficou no disco de uma versão anterior.
 
 Quantos de vocês já caíram em erro de encoding que o console disfarçava?
+
+## 2026-23-12 — F7.1: o I.A pode ler um arquivo, só se você mandar
+
+Dei o primeiro passo de "ações no PC" sem abrir superfície de dano. Tem um botão `+` no prompt: abre o diálogo nativo, mostra o **caminho completo** para você confirmar e só então lê o arquivo. Nada é escrito, movido, deletado ou executado, e o modelo nunca dispara a leitura sozinho.
+
+A validação mora no domínio, pura: limite de 256 KiB e bloqueio de nomes sensíveis (`.env`, `*.key`, `*.pem`, credenciais). O log registra apenas o caminho lido — nunca o conteúdo. Ao enviar, o texto entra com `[arquivo: nome]` e o conteúdo logo abaixo.
+
+O smoke foi até o fim: escolhi um `.txt`, confirmei o caminho, enviei e o modelo respondeu sobre ele. Depois limpei o histórico, o que me confundiu por um segundo ao checar o SQLite — era o botão "limpar", não um bug de gravação.
+
+No próximo: allowlist persistente de pastas e tool-calling com confirmação, se fizer sentido.
+
+Vocês deixam um assistente ler arquivos do PC ou preferem sempre colar o trecho na mão?
