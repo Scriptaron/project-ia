@@ -1,59 +1,53 @@
-# F7.1 — Leitura autorizada de arquivos (design curto)
+# F7.1 — Leitura autorizada de arquivo (design curto)
 
 **Data:** 2026-12-23
-**Status:** aprovado pelo autor (escopo A)
+**Status:** aprovado pelo autor (escopo A, disparo por botão, confirmação por leitura)
 
 ## Intenção
 
-Dar o primeiro passo de "o I.A pode mexer no meu computador" sem abrir superfície de dano: ele pode **ler** arquivos e listar pastas que o próprio usuário autorizou explicitamente. Nada é escrito, movido, deletado ou executado.
+Primeiro passo de "o I.A pode mexer no meu computador", sem abrir superfície de dano: o usuário escolhe **um arquivo** no diálogo nativo, vê o caminho e confirma; o app lê e anexa o conteúdo à mensagem seguinte. Nada é escrito, movido, deletado ou executado.
 
 A inspiração é o modelo de consentimento do CapriCore (escopo explícito, revogável), não a implementação nem a lista de ferramentas dele.
 
 ## Metas
 
-- Allowlist global de pastas, pertencente ao usuário e persistida localmente.
-- Diálogo nativo para adicionar pasta (`rfd` ou API do Tauri) e comando para revogar.
-- Duas ferramentas de leitura: `list_dir` e `read_file`, ambas confinadas às pastas autorizadas.
-- Confirmação visível antes de cada leitura, com o caminho exibido.
-- Indicador de que uma ferramenta está em uso, com botão/cancelamento.
+- Botão "anexar arquivo" no prompt; diálogo nativo de seleção de arquivo.
+- Tela de confirmação mostrando o **caminho completo** antes de ler.
+- Leitura confinada a um único arquivo, com limite de tamanho (256 KiB) e bloqueio de nomes sensíveis.
+- Conteúdo anexado à mensagem enviada ao modelo, com indicação visual do arquivo anexado.
+- Registro local do caminho lido em `logs/ia.log` (sem conteúdo), passando pela redação existente.
 
 ## Não-metas
 
 - Escrita, criação, renomeação, exclusão, execução de processos.
 - Controle de janelas, cliques, teclado, captura de tela, microfone, música.
+- Allowlist persistente de pastas, comandos `/ler`, parser de intenção no chat.
 - Ferramentas definidas por persona ou código carregado de manifesto.
 - Acesso a segredos do sistema (keychain, credenciais, `.env`, chaves privadas).
 - Chamadas de rede a partir da ferramenta.
 
 ## Anti-metas
 
-- A persona poder autorizar a si mesma ou ampliar o allowlist.
-- Caminhos relativos, `..`, symlinks ou junções que escapem da pasta permitida.
+- A persona poder autorizar a si mesma ou ampliar acesso.
 - Leitura silenciosa sem o usuário ver qual caminho foi acessado.
+- Conteúdo de arquivo vazando para logs.
 
 ## Restrições
 
-- Tauri 2 + Rust; nenhuma persona pode alterar o allowlist — apenas comandos explícitos do usuário pela UI.
-- Allowlist guardada em `app_data_dir` (JSON ou tabela no `settings.db`), separada de `persona.json`.
-- Toda operação valida o caminho **canonizado** contra as raízes canonizadas (`canonicalize`), não comparação de strings.
-- Tamanho máximo de arquivo lido (ex.: 256 KiB) e limite de linhas/entradas para não travar a UI.
-- Bloquear nomes sensíveis (`.env`, `*.key`, `*.pem`, `id_rsa`, credenciais) mesmo dentro de pasta autorizada.
+- Tauri 2 + Rust; nenhuma dependência de plugin de diálogo sem justificativa — preferir `rfd` se necessário, ou comando Rust com `rfd`.
+- Função pura no domínio valida o caminho e o tamanho antes de qualquer I/O.
+- Bloqueio por nome do arquivo e extensão: `.env`, `*.key`, `*.pem`, `id_rsa`, `*.p12`, `*.pfx`, `credentials*`.
 - Todo comportamento novo com teste que falha antes da implementação.
 
-## Decisões de arquitetura
+## Decisões
 
-1. Trait `FileAccess` no domínio, com `allowed_roots()`, `grant(path)`, `revoke(path)`, `list(path)`, `read(path)`.
-2. Infra `LocalFileAccess` implementa com `std::fs::canonicalize`, checagem de prefixo de componentes (não `starts_with` de string) e lista de nomes bloqueados.
-3. Comandos IPC: `file_access_roots`, `file_access_grant`, `file_access_revoke`, `file_access_list`, `file_access_read`.
-4. O modelo **não** chama ferramentas automaticamente; a UI interpreta uma intenção explícita do usuário (botão "anexar pasta/arquivo" ou comando `/ler <arquivo>`) e confirma antes. Isso evita prompt injection fazer leitura sem consentimento.
-5. Registro local de cada leitura em `logs/ia.log` com o caminho (sem conteúdo), já passando pela redação existente.
-
-## O que fica para o autor decidir
-
-- A forma de disparo na UI: botão "anexar arquivo" (mais simples) ou comando `/ler` no chat.
-- Se a confirmação deve ser por leitura ou uma vez por sessão por pasta.
+1. `FileGuard` no domínio: `validate(path: &Path, size: u64) -> Result<(), FileError>` puro, testável.
+2. Comando `file_pick` abre o diálogo nativo e devolve `{path, name}` (sem ler conteúdo).
+3. Comando `file_read` recebe o caminho, reaplica `FileGuard`, lê e devolve `{name, content}`, logando só o caminho.
+4. Frontend: anexo mostra `nome do arquivo`, pede confirmação com o caminho completo, e ao enviar concatena o conteúdo à mensagem do usuário com um marcador textual claro (`[arquivo: nome]\n<conteúdo>`).
+5. O modelo nunca dispara a leitura sozinho; não há tool-calling nesta fatia.
 
 ## Próximos passos após aprovação
 
-1. Spec de protocolo de ferramentas (se o modelo passar a solicitar leituras) — separado desta fatia.
-2. Plano de implementação com TDD.
+1. Plano de implementação com TDD.
+2. F7.2 separada: allowlist persistente de pastas e tool-calling com confirmação.
