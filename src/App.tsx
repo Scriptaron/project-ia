@@ -6,6 +6,7 @@ import {
   conversationClear,
   conversationGet,
   personaGet,
+  personaSet,
   settingsGet,
   settingsSet,
   type Persona,
@@ -111,6 +112,9 @@ function App() {
   const [showHistory, setShowHistory] = useState(false);
   const [ready, setReady] = useState(false);
   const [clearError, setClearError] = useState("");
+  const [editPersona, setEditPersona] = useState(false);
+  const [personaDraft, setPersonaDraft] = useState<Persona | null>(null);
+  const [personaError, setPersonaError] = useState("");
   const [tokens, setTokens] = useState(0);
   const [persona, setPersona] = useState<Persona | null>(null);
   const [settings, setSettings] = useState<Settings | null>(null);
@@ -161,6 +165,7 @@ function App() {
       try {
         const loaded = await personaGet();
         setPersona(loaded);
+        setPersonaDraft(loaded);
         if (!stored.length) {
           setLines((prev) =>
             prev.length
@@ -287,6 +292,21 @@ function App() {
     if (!settings || !model || model === settings.model) return;
     const next = { ...settings, model };
     void settingsSet(next).then(() => setSettings(next)).catch(() => {});
+  }
+
+  function savePersona() {
+    if (!personaDraft) return;
+    if (!personaDraft.name.trim()) {
+      setPersonaError("O nome não pode ficar vazio.");
+      return;
+    }
+    void personaSet(personaDraft)
+      .then(() => {
+        setPersona(personaDraft);
+        setPersonaError("");
+        setEditPersona(false);
+      })
+      .catch((error: unknown) => setPersonaError(String(error)));
   }
 
   function clearConversation() {
@@ -467,6 +487,18 @@ function App() {
               limpar
             </button>
             {clearError && <span className="clear-error">{clearError}</span>}
+            <button
+              type="button"
+              className="ghost compact"
+              onClick={() => {
+                setPersonaDraft(persona);
+                setPersonaError("");
+                setEditPersona((open) => !open);
+              }}
+              aria-label="Editar persona"
+            >
+              {editPersona ? "fechar persona" : "persona"}
+            </button>
             {mode === "panel" && (
               <label className="model-label" title="Reinicie para aplicar">
                 <span>modelo</span>
@@ -481,6 +513,20 @@ function App() {
               </label>
             )}
           </div>
+
+          {editPersona && personaDraft && (
+            <form
+              className="persona-form"
+              onSubmit={(e) => { e.preventDefault(); savePersona(); }}
+            >
+              <label>nome <input value={personaDraft.name} onChange={(e) => setPersonaDraft({ ...personaDraft, name: e.target.value })} /></label>
+              <label>saudação <input value={personaDraft.greeting} onChange={(e) => setPersonaDraft({ ...personaDraft, greeting: e.target.value })} /></label>
+              <label>tom <input value={personaDraft.tone} onChange={(e) => setPersonaDraft({ ...personaDraft, tone: e.target.value })} /></label>
+              <label>instruções <textarea rows={3} value={personaDraft.instructions} onChange={(e) => setPersonaDraft({ ...personaDraft, instructions: e.target.value })} /></label>
+              {personaError && <span className="clear-error">{personaError}</span>}
+              <button type="submit" className="ghost compact">salvar persona</button>
+            </form>
+          )}
 
           {/* mensagens */}
           <div className="log" role="log" aria-live="polite">
