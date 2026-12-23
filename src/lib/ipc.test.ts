@@ -13,6 +13,8 @@ import {
   chatSendStream,
   conversationClear,
   conversationGet,
+  filePick,
+  fileRead,
   personaGet,
   personaSet,
   ping,
@@ -23,6 +25,23 @@ import {
 const mockedInvoke = vi.mocked(invoke);
 
 beforeEach(() => mockedInvoke.mockReset());
+
+describe("file access", () => {
+  it("filePick returns picked file or null", async () => {
+    mockedInvoke.mockResolvedValue({ path: "C:/tmp/a.txt", name: "a.txt" });
+    await expect(filePick()).resolves.toEqual({ path: "C:/tmp/a.txt", name: "a.txt" });
+    expect(mockedInvoke).toHaveBeenCalledWith("file_pick");
+
+    mockedInvoke.mockResolvedValue(null);
+    await expect(filePick()).resolves.toBeNull();
+  });
+
+  it("fileRead forwards the path", async () => {
+    mockedInvoke.mockResolvedValue({ name: "a.txt", content: "oi" });
+    await expect(fileRead("C:/tmp/a.txt")).resolves.toEqual({ name: "a.txt", content: "oi" });
+    expect(mockedInvoke).toHaveBeenCalledWith("file_read", { path: "C:/tmp/a.txt" });
+  });
+});
 
 describe("conversation", () => {
   it("get returns stored lines with role and text", async () => {

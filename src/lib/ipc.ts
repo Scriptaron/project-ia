@@ -9,6 +9,24 @@ export function chatSendStream(
   return invoke<string>("chat_send_stream", { text, onEvent: channel });
 }
 
+export interface PickedFile {
+  path: string;
+  name: string;
+}
+
+export interface ReadFile {
+  name: string;
+  content: string;
+}
+
+export function filePick(): Promise<PickedFile | null> {
+  return invoke<PickedFile | null>("file_pick");
+}
+
+export function fileRead(path: string): Promise<ReadFile> {
+  return invoke<ReadFile>("file_read", { path });
+}
+
 export interface ConversationLine {
   role: string;
   text: string;

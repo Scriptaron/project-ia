@@ -5,11 +5,15 @@ import {
   chatSendStream,
   conversationClear,
   conversationGet,
+  filePick,
+  fileRead,
   personaGet,
   personaSet,
   settingsGet,
   settingsSet,
   type Persona,
+  type PickedFile,
+  type ReadFile,
   type Settings,
 } from "./lib/ipc";
 import {
@@ -115,6 +119,9 @@ function App() {
   const [editPersona, setEditPersona] = useState(false);
   const [personaDraft, setPersonaDraft] = useState<Persona | null>(null);
   const [personaError, setPersonaError] = useState("");
+  const [pendingFile, setPendingFile] = useState<PickedFile | null>(null);
+  const [attachedFile, setAttachedFile] = useState<ReadFile | null>(null);
+  const [attachError, setAttachError] = useState("");
   const [tokens, setTokens] = useState(0);
   const [persona, setPersona] = useState<Persona | null>(null);
   const [settings, setSettings] = useState<Settings | null>(null);
@@ -325,10 +332,37 @@ function App() {
     void resizeFor(next);
   }
 
+  // ── anexar arquivo ───────────────────────────────────────────────────────
+  async function pickFile() {
+    setAttachError("");
+    try {
+      const picked = await filePick();
+      if (picked) setPendingFile(picked);
+    } catch (error: unknown) {
+      setAttachError(String(error));
+    }
+  }
+
+  async function confirmFile() {
+    if (!pendingFile) return;
+    try {
+      const read = await fileRead(pendingFile.path);
+      setAttachedFile(read);
+      setPendingFile(null);
+    } catch (error: unknown) {
+      setAttachError(String(error));
+      setPendingFile(null);
+    }
+  }
+
   // ── enviar mensagem ──────────────────────────────────────────────────────
   async function send() {
     const text = draft.trim();
-    if (!text || busy) return;
+    const content = attachedFile
+      ? `${text}\n[arquivo: ${attachedFile.name}]\n${attachedFile.content}`.trim()
+      : text;
+    if (!content || busy) return;
+    setAttachedFile(null);
     setDraft("");
     setBusy(true);
     setFailed(false);
@@ -339,11 +373,11 @@ function App() {
     const replyId = nextId.current++;
     setLines((prev) => [
       ...prev,
-      { id: userId,  role: "user",      text },
+      { id: userId,  role: "user",      text: text || `[arquivo: ${attachedFile?.name}]` },
       { id: replyId, role: "assistant", text: "" },
     ]);
     try {
-      await chatSendStream(text, (token) => {
+      await chatSendStream(content, (token) => {
         setTokens((n) => n + 1);
         setLines((prev) =>
           prev.map((l) => l.id === replyId ? { ...l, text: l.text + token } : l),
@@ -395,6 +429,16 @@ function App() {
   // ── input ────────────────────────────────────────────────────────────────
   const promptNode = (
     <div className="prompt">
+      <button
+        type="button"
+        className="attach"
+        onClick={() => void pickFile()}
+        disabled={busy || !ready}
+        aria-label="Anexar arquivo"
+        title="Anexar arquivo"
+      >
+        +
+      </button>
       <span className="sigil" aria-hidden="true">›</span>
       <input
         value={draft}
@@ -416,7 +460,7 @@ function App() {
         type="button"
         className="send"
         onClick={() => void send()}
-        disabled={busy || !ready || !draft.trim()}
+        disabled={busy || !ready || (!draft.trim() && !attachedFile)}
         aria-label="Enviar"
       >
         ↑
@@ -566,6 +610,24 @@ function App() {
       )}
 
       {promptNode}
+
+      {pendingFile && (
+        <div className="confirm-dialog" role="dialog" aria-label="Confirmar leitura de arquivo">
+          <p>Ler este arquivo?</p>
+          <code>{pendingFile.path}</code>
+          <div className="confirm-actions">
+            <button type="button" className="ghost compact" onClick={() => setPendingFile(null)}>cancelar</button>
+            <button type="button" className="ghost compact" onClick={() => void confirmFile()}>ler</button>
+          </div>
+        </div>
+      )}
+      {attachedFile && (
+        <div className="attached-chip" aria-label="Arquivo anexado">
+          <span>📎 {attachedFile.name}</span>
+          <button type="button" onClick={() => setAttachedFile(null)} aria-label="Remover anexo">×</button>
+        </div>
+      )}
+      {attachError && <div className="attach-error" role="alert">{attachError}</div>}
 
       <div className="controls">
         <button type="button" className="ghost" onClick={toggleMode}>
