@@ -1,6 +1,7 @@
 use crate::application::conversation::{send_message, send_message_stream};
 use crate::commands::conversation::{record_reply, record_user};
 use crate::domain::conversation::{Conversation, ConversationStore};
+use crate::domain::persona::system_prompt;
 use crate::domain::provider::{AiProvider, ProviderError};
 use crate::state::AppState;
 use tauri::ipc::Channel;
@@ -73,7 +74,7 @@ async fn stream_and_persist(
 #[tauri::command]
 pub async fn chat_send(state: tauri::State<'_, AppState>, text: String) -> Result<String, String> {
     let system_owned = match state.persona.load() {
-        Ok(persona) => system_from_instructions(&persona.instructions).map(str::to_string),
+        Ok(persona) => system_prompt(&persona),
         Err(error) => {
             eprintln!("[persona] {}", describe_persona_error(error));
             None
@@ -98,7 +99,7 @@ pub async fn chat_send_stream(
     on_event: Channel<String>,
 ) -> Result<String, String> {
     let system_owned = match state.persona.load() {
-        Ok(persona) => system_from_instructions(&persona.instructions).map(str::to_string),
+        Ok(persona) => system_prompt(&persona),
         Err(error) => {
             eprintln!("[persona] {}", describe_persona_error(error));
             None
