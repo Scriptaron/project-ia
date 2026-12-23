@@ -246,6 +246,8 @@ pub fn run() {
             commands::settings::settings_set,
             commands::conversation::conversation_get,
             commands::conversation::conversation_clear,
+            commands::file_access::file_pick,
+            commands::file_access::file_read,
             set_hud_active
         ])
         .run(tauri::generate_context!())
