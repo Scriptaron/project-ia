@@ -18,15 +18,6 @@ fn describe_persona_error(error: crate::domain::settings::StoreError) -> String 
     crate::commands::persona::describe(error)
 }
 
-fn system_from_instructions(instructions: &str) -> Option<&str> {
-    let trimmed = instructions.trim();
-    if trimmed.is_empty() {
-        None
-    } else {
-        Some(trimmed)
-    }
-}
-
 pub async fn chat_send_impl(
     provider: &dyn AiProvider,
     conversation: &mut Conversation,
@@ -218,12 +209,6 @@ mod tests {
             describe_persona_error(crate::domain::settings::StoreError::Decode("x".into())),
             "Manifesto de persona inválido: x"
         );
-    }
-
-    #[test]
-    fn blank_instructions_send_no_system_message() {
-        assert_eq!(system_from_instructions("   "), None);
-        assert_eq!(system_from_instructions(" regra "), Some("regra"));
     }
 
     #[tokio::test]

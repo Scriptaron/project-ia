@@ -126,6 +126,21 @@ mod tests {
     }
 
     #[test]
+    fn roundtrip_preserves_utf8_accents() {
+        let path = temp_path("utf8");
+        let store = JsonPersonaStore::new(path);
+        let wanted = Persona {
+            instructions: "Você é o I.A. Responda em português.".into(),
+            ..Persona::default()
+        };
+
+        store.save(&wanted).unwrap();
+
+        assert_eq!(store.load().unwrap().instructions, wanted.instructions);
+        assert!(!wanted.instructions.contains(char::REPLACEMENT_CHARACTER));
+    }
+
+    #[test]
     fn roundtrip_saves_manifest() {
         let path = temp_path("roundtrip");
         let store = JsonPersonaStore::new(path);

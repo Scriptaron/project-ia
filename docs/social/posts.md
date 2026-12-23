@@ -281,3 +281,13 @@ Vocês confiam mais em "salvei no banco" ou em "reiniciei e vi ali na tela"?
 Depois veio a revisão, e ela encontrou um problema que o smoke sequencial não via: clicar em "limpar" enquanto uma resposta ainda estava sendo gerada podia apagar a mensagem do banco e, quando o reply terminasse, gravar uma fala órfã que voltava no próximo reinício. Corrigimos serializando limpeza e turno sob o mesmo lock. O teto de 50 também passou a valer em memória, não só no SQLite.
 
 Aprendi de novo que "está salvo" e "está consistente" são frases diferentes. Teste de concorrência com `tokio::join!` vale mais que três smokes felizes.
+
+## 2026-23-12 — A persona agora se edita no app
+
+Fechi a última lacuna do manifesto de persona: o campo `tone` passou a entrar no prompt `system`, junto das instruções, e a escrita do `persona.json` virou atômica — grava num temporário e renomeia, para uma queda no meio não corromper o arquivo.
+
+Também ganhou um formulário simples dentro de "conversa": nome, saudação, tom e instruções. Sem código executável, sem permissão nova, sem persona se autoautorizando.
+
+No smoke, apareceu um detalhe que nenhum teste pegou: o `persona.json` no `app_data_dir` tinha acentos corrompidos (`U+FFFD`). O default no código estava correto em UTF-8, mas o arquivo já existia com caracteres perdidos. Corrigi o arquivo local e adicionei teste de round-trip com acentos. Às vezes o bug não está no código — está no estado que ficou no disco de uma versão anterior.
+
+Quantos de vocês já caíram em erro de encoding que o console disfarçava?
