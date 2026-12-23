@@ -490,6 +490,7 @@ function App() {
             <button
               type="button"
               className="ghost compact"
+              disabled={!persona}
               onClick={() => {
                 setPersonaDraft(persona);
                 setPersonaError("");
@@ -523,7 +524,7 @@ function App() {
               <label>saudação <input value={personaDraft.greeting} onChange={(e) => setPersonaDraft({ ...personaDraft, greeting: e.target.value })} /></label>
               <label>tom <input value={personaDraft.tone} onChange={(e) => setPersonaDraft({ ...personaDraft, tone: e.target.value })} /></label>
               <label>instruções <textarea rows={3} value={personaDraft.instructions} onChange={(e) => setPersonaDraft({ ...personaDraft, instructions: e.target.value })} /></label>
-              {personaError && <span className="clear-error">{personaError}</span>}
+              {personaError && <span className="clear-error" role="alert">{personaError}</span>}
               <button type="submit" className="ghost compact">salvar persona</button>
             </form>
           )}
