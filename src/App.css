@@ -542,6 +542,77 @@ input:focus-visible {
   box-shadow: 0 0 12px rgba(74, 222, 128, 0.12);
 }
 
+.attach {
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  background: rgba(200, 138, 74, 0.14);
+  color: var(--copper);
+  font-size: 13px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.attach:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.confirm-dialog,
+.attached-chip,
+.attach-error {
+  position: absolute;
+  z-index: 6;
+  right: 10px;
+  left: 10px;
+  bottom: 84px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(20, 18, 15, 0.96);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 9px;
+  color: var(--paper);
+}
+
+.confirm-dialog p {
+  margin: 0 0 4px;
+}
+
+.confirm-dialog code {
+  display: block;
+  overflow-wrap: anywhere;
+  color: var(--copper);
+  margin-bottom: 6px;
+}
+
+.confirm-actions {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.attached-chip {
+  bottom: 84px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.attached-chip button {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.attach-error {
+  bottom: 84px;
+  border-color: var(--copper);
+  color: var(--copper);
+}
+
 .sigil {
   color: var(--green);
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
