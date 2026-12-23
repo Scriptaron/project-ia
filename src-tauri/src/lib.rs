@@ -280,6 +280,14 @@ mod tests {
     }
 
     #[test]
+    fn title_bar_area_is_interactive_for_dragging() {
+        // A barra de título tem ~28px de altura. Em repouso, o topo da
+        // silhueta começa em ~7% (22px); a faixa 8–20px precisa capturar
+        // o clique para que o arraste funcione.
+        assert!(point_in_interactive_zone(210, 12, 0, 0, 420, 320, false));
+    }
+
+    #[test]
     fn active_hud_keeps_entire_window_interactive() {
         assert!(point_in_interactive_zone(12, 12, 0, 0, 420, 320, true));
     }
